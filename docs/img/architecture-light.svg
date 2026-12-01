@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b8b93"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3a6ff0"/>
+    </marker>
+  </defs>
+  <rect width="960" height="510" rx="16" fill="#ffffff"/>
+
+  <!-- ============ 1. Opening a clone ============ -->
+  <text x="28" y="40" font-size="13" font-weight="700" fill="#6e6e73" letter-spacing="1">1 · OPENING A CLONE</text>
+
+  <!-- You -->
+  <rect x="24" y="60" width="176" height="164" rx="14" fill="#f5f5f7" stroke="#e6e6ea"/>
+  <text x="40" y="88" font-size="15" font-weight="600" fill="#1d1d1f">You</text>
+  <text x="40" y="116" font-size="12.5" fill="#1d1d1f">Ctrl + Shift + Space</text>
+  <text x="40" y="133" font-size="11.5" fill="#6e6e73">opens the picker</text>
+  <text x="40" y="160" font-size="12.5" fill="#1d1d1f">Ctrl + Shift + 1</text>
+  <text x="40" y="177" font-size="11.5" fill="#6e6e73">opens one clone directly</text>
+  <text x="40" y="204" font-size="11.5" fill="#6e6e73">or Start menu, taskbar, desktop</text>
+
+  <line x1="204" y1="142" x2="244" y2="142" stroke="#8b8b93" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- AgentDock -->
+  <rect x="248" y="60" width="226" height="164" rx="14" fill="#eef3fe" stroke="#c9d8fb"/>
+  <text x="264" y="88" font-size="15" font-weight="600" fill="#1d1d1f">AgentDock</text>
+  <text x="352" y="88" font-size="11.5" fill="#6e6e73">in the tray</text>
+  <rect x="264" y="102" width="194" height="30" rx="8" fill="#ffffff" stroke="#dbe4fb"/>
+  <text x="276" y="122" font-size="12.5" fill="#1d1d1f">Picker · most used first</text>
+  <rect x="264" y="140" width="194" height="30" rx="8" fill="#ffffff" stroke="#dbe4fb"/>
+  <text x="276" y="160" font-size="12.5" fill="#1d1d1f">Launcher · one data folder each</text>
+  <rect x="264" y="178" width="194" height="30" rx="8" fill="#ffffff" stroke="#dbe4fb"/>
+  <text x="276" y="198" font-size="12.5" fill="#1d1d1f">Watcher · own taskbar button</text>
+
+  <line x1="478" y1="155" x2="528" y2="155" stroke="#3a6ff0" stroke-width="1.8" marker-end="url(#arrA)"/>
+  <text x="482" y="146" font-size="10.5" fill="#3a6ff0">starts</text>
+
+  <!-- One install -->
+  <rect x="532" y="96" width="132" height="118" rx="14" fill="#fdf2ee" stroke="#f3d5c9"/>
+  <circle cx="556" cy="122" r="9" fill="#d97757"/>
+  <text x="572" y="127" font-size="14" font-weight="600" fill="#1d1d1f">Claude</text>
+  <text x="548" y="152" font-size="11.5" fill="#6e6e73">one install from the</text>
+  <text x="548" y="168" font-size="11.5" fill="#6e6e73">Store, never copied</text>
+  <text x="548" y="194" font-size="11.5" fill="#6e6e73">same updates</text>
+
+  <!-- fan out -->
+  <path d="M664 155 C690 155 690 92 712 92" fill="none" stroke="#8b8b93" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="664" y1="155" x2="712" y2="155" stroke="#8b8b93" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M664 155 C690 155 690 218 712 218" fill="none" stroke="#8b8b93" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- instances -->
+  <rect x="716" y="66" width="220" height="52" rx="12" fill="#f5f5f7" stroke="#e6e6ea"/>
+  <text x="732" y="88" font-size="13" font-weight="600" fill="#1d1d1f">Claude</text>
+  <text x="782" y="88" font-size="11" fill="#6e6e73">the original</text>
+  <text x="732" y="106" font-size="10" fill="#6e6e73" font-family="Cascadia Mono, Consolas, monospace">LOCALAPPDATA\Claude-Data</text>
+
+  <rect x="716" y="129" width="220" height="52" rx="12" fill="#fff1f0" stroke="#ffc9c4"/>
+  <circle cx="924" cy="141" r="7" fill="#ff453a"/><text x="921" y="144.5" font-size="8.5" font-weight="700" fill="#fff">W</text>
+  <text x="732" y="151" font-size="13" font-weight="600" fill="#1d1d1f">Claude Work</text>
+  <text x="732" y="169" font-size="10" fill="#6e6e73" font-family="Cascadia Mono, Consolas, monospace">Clones\claude-work\user-data</text>
+
+  <rect x="716" y="192" width="220" height="52" rx="12" fill="#f0f5ff" stroke="#c9d8fb"/>
+  <circle cx="924" cy="204" r="7" fill="#5b8def"/><text x="921.5" y="207.5" font-size="8.5" font-weight="700" fill="#fff">P</text>
+  <text x="732" y="214" font-size="13" font-weight="600" fill="#1d1d1f">Claude Personal</text>
+  <text x="732" y="232" font-size="10" fill="#6e6e73" font-family="Cascadia Mono, Consolas, monospace">Clones\claude-personal\user-data</text>
+
+  <text x="716" y="266" font-size="11" fill="#6e6e73">each: own login, chats, settings, icon</text>
+
+  <!-- divider -->
+  <line x1="24" y1="282" x2="936" y2="282" stroke="#ececf0" stroke-dasharray="4 5"/>
+
+  <!-- ============ 2. Signing in ============ -->
+  <text x="28" y="318" font-size="13" font-weight="700" fill="#6e6e73" letter-spacing="1">2 · SIGNING IN</text>
+
+  <rect x="24" y="338" width="176" height="112" rx="14" fill="#f5f5f7" stroke="#e6e6ea"/>
+  <text x="40" y="366" font-size="15" font-weight="600" fill="#1d1d1f">Browser</text>
+  <text x="40" y="392" font-size="12" fill="#1d1d1f">Claude Work opens it</text>
+  <text x="40" y="409" font-size="11.5" fill="#6e6e73">you sign in, it answers</text>
+  <text x="40" y="426" font-size="11.5" fill="#6e6e73">with a claude:// link</text>
+
+  <line x1="204" y1="394" x2="244" y2="394" stroke="#8b8b93" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="248" y="338" width="196" height="112" rx="14" fill="#f5f5f7" stroke="#e6e6ea"/>
+  <text x="264" y="366" font-size="15" font-weight="600" fill="#1d1d1f">Windows</text>
+  <text x="264" y="392" font-size="12" fill="#1d1d1f">sends claude:// links to</text>
+  <rect x="264" y="401" width="164" height="26" rx="7" fill="#ffffff" stroke="#c9d8fb"/>
+  <circle cx="278" cy="414" r="6" fill="#d97757"/>
+  <text x="290" y="418.5" font-size="12" font-weight="600" fill="#1d1d1f">Claude · pick account</text>
+  <text x="264" y="442" font-size="10.5" fill="#6e6e73">chosen once, in the onboarding</text>
+
+  <line x1="448" y1="394" x2="488" y2="394" stroke="#8b8b93" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="492" y="338" width="214" height="112" rx="14" fill="#eef3fe" stroke="#c9d8fb"/>
+  <text x="508" y="366" font-size="15" font-weight="600" fill="#1d1d1f">AgentDock</text>
+  <text x="598" y="366" font-size="11.5" fill="#6e6e73">link router</text>
+  <text x="508" y="392" font-size="12" fill="#1d1d1f">Which clone just opened</text>
+  <text x="508" y="409" font-size="12" fill="#1d1d1f">the browser to sign in?</text>
+  <text x="508" y="428" font-size="11" fill="#6e6e73">reads each clone's own log</text>
+  <text x="508" y="443" font-size="11" fill="#6e6e73">not sure? it asks you</text>
+
+  <line x1="710" y1="394" x2="750" y2="394" stroke="#3a6ff0" stroke-width="1.8" marker-end="url(#arrA)"/>
+  <text x="712" y="385" font-size="10.5" fill="#3a6ff0">hands</text>
+
+  <rect x="754" y="338" width="182" height="62" rx="14" fill="#fff1f0" stroke="#ffc9c4"/>
+  <circle cx="924" cy="350" r="7" fill="#ff453a"/><text x="921" y="353.5" font-size="8.5" font-weight="700" fill="#fff">W</text>
+  <text x="770" y="364" font-size="13.5" font-weight="600" fill="#1d1d1f">Claude Work</text>
+  <text x="770" y="384" font-size="11.5" fill="#6e6e73">signed in</text>
+
+  <rect x="754" y="408" width="182" height="42" rx="12" fill="#ffffff" stroke="#e6e6ea"/>
+  <circle cx="772" cy="429" r="8" fill="#1f9d55"/>
+  <path d="M768 429 l3 3 l5 -6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="788" y="433" font-size="11.5" fill="#1d1d1f">"Login delivered" notice</text>
+
+  <!-- footer -->
+  <text x="480" y="486" font-size="12" fill="#6e6e73" text-anchor="middle">Everything happens on your PC. AgentDock makes no network calls and stores no links or tokens.</text>
+</svg>

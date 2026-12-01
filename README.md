@@ -31,6 +31,10 @@ patched: there is one install of each app, it keeps updating itself, and every c
 > macOS app by Carl Lippert. AgentDock is the Windows port, with a new onboarding, a floating picker
 > and sign-in routing. Thank you, Carl. 🙏
 
+<p align="center">
+  <img src="docs/img/how-it-works.gif" width="800" alt="Press Ctrl+Shift+Space, pick Claude Work, it opens as its own app; sign in through the browser and the login goes back to Claude Work">
+</p>
+
 ## What you get
 
 <table>
@@ -61,15 +65,60 @@ patched: there is one install of each app, it keeps updating itself, and every c
 
 ## Supported apps
 
-| App | Install type | How a clone is isolated | Status |
-|---|---|---|---|
-| <img src="docs/img/logos/claude.png" width="16"> **Claude** | Microsoft Store | `CLAUDE_USER_DATA_DIR` + `--user-data-dir` | ✅ tested: separate login, chats, settings, browser sign-in |
-| <img src="docs/img/logos/chatgpt.png" width="16"> **ChatGPT** (Codex desktop) | Microsoft Store | `CODEX_HOME`, `CODEX_ELECTRON_USER_DATA_PATH`, `--user-data-dir` | ✅ tested: separate login (signs in through its own local flow, no link routing needed) |
-| <img src="docs/img/logos/cursor.png" width="16"> **Cursor** | Win32 | `--user-data-dir` + `--extensions-dir` | ✅ standard flags, not yet tested by us |
-| <img src="docs/img/logos/vscode.png" width="16"> **VS Code** | Win32 | `--user-data-dir` + `--extensions-dir` | ✅ standard flags, not yet tested by us |
-| **Windsurf** | Win32 | `--user-data-dir` + `--extensions-dir` | ✅ standard flags, not yet tested by us |
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/img/logos/claude.png" width="52" alt=""><br>
+      <b>Claude</b><br>
+      <sub>Microsoft Store</sub><br><br>
+      <img src="https://img.shields.io/badge/tested-%E2%9C%93-2ea44f" alt="tested"><br>
+      <sub>own login, chats, settings<br>browser sign-in routed back</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/img/logos/chatgpt.png" width="52" alt=""><br>
+      <b>ChatGPT</b><br>
+      <sub>Microsoft Store (Codex desktop)</sub><br><br>
+      <img src="https://img.shields.io/badge/tested-%E2%9C%93-2ea44f" alt="tested"><br>
+      <sub>own login and Codex session<br>signs in by itself</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/img/logos/cursor.png" width="52" alt=""><br>
+      <b>Cursor</b><br>
+      <sub>installer</sub><br><br>
+      <img src="https://img.shields.io/badge/should%20work-standard%20flags-3a6ff0" alt="should work"><br>
+      <sub>own login, settings<br>and extensions</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/img/logos/vscode.png" width="52" alt=""><br>
+      <b>VS Code</b><br>
+      <sub>installer</sub><br><br>
+      <img src="https://img.shields.io/badge/should%20work-standard%20flags-3a6ff0" alt="should work"><br>
+      <sub>own settings, accounts<br>and extensions</sub>
+    </td>
+  </tr>
+</table>
 
-Reports for the untested rows are welcome. Please open an issue.
+<p align="center">
+  <sub>Also: <b>Windsurf</b> (same flags as VS Code). On the radar:</sub><br>
+  <img src="assets/logos/gemini.png" width="22" alt="Gemini" title="Gemini">&nbsp;
+  <img src="assets/logos/perplexity.png" width="22" alt="Perplexity" title="Perplexity">&nbsp;
+  <img src="assets/logos/kiro.png" width="22" alt="Kiro" title="Kiro">&nbsp;
+  <img src="assets/logos/trae.png" width="22" alt="Trae" title="Trae">&nbsp;
+  <img src="assets/logos/antigravity.png" width="22" alt="Antigravity" title="Antigravity">&nbsp;
+  <img src="assets/logos/devin.png" width="22" alt="Devin" title="Devin">
+</p>
+
+<details>
+<summary><b>How each app is isolated</b></summary>
+
+| App | How a clone gets its own data |
+|---|---|
+| Claude | `CLAUDE_USER_DATA_DIR` + `--user-data-dir` |
+| ChatGPT | `CODEX_HOME` + `CODEX_ELECTRON_USER_DATA_PATH` + `--user-data-dir` |
+| Cursor, VS Code, Windsurf | `--user-data-dir` + `--extensions-dir` |
+
+Tried Cursor, VS Code or Windsurf? Please open an issue and tell us how it went.
+</details>
 
 ## Install
 
@@ -120,13 +169,10 @@ $ad = "$env:LOCALAPPDATA\AgentDock\app\AgentDock.exe"
 
 ## How it works
 
-```text
-Claude Work.lnk ─▶ AgentDock.exe --launch <id>
-                     │  CLAUDE_USER_DATA_DIR = …\AgentDock\Clones\claude-work\user-data
-                     ▼
-   %LOCALAPPDATA%\Microsoft\WindowsApps\claude-desktop.exe --user-data-dir=…\claude-work\user-data
-   (the official Store app's execution alias: same package, same updates)
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/architecture-dark.svg">
+  <img src="docs/img/architecture-light.svg" width="960" alt="Opening a clone: you press the shortcut, AgentDock's launcher starts the one installed Claude with a separate data folder per clone (Work, Personal) and gives each its own taskbar button. Signing in: the browser answers with a claude:// link, Windows hands it to 'Claude · pick account', AgentDock checks which clone opened the browser and hands the login to Claude Work, with a notice.">
+</picture>
 
 | Isolated per clone | Shared |
 |---|---|

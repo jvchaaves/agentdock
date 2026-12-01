@@ -1,0 +1,202 @@
+<!doctype html>
+<!--
+  "How AgentDock works" animation for the README. Every frame is a pure function of time t, so
+  scripts/render-anim.ps1 can capture it frame by frame (?t=seconds) and ffmpeg turns it into a GIF.
+  Open the file directly to watch it loop.
+-->
+<html lang="en"><head><meta charset="utf-8">
+<title>AgentDock how it works</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e6e6ea; --soft:#f5f5f7; --accent:#3a6ff0; --ok:#1f9d55; }
+  html,body { margin:0; background:#fff; }
+  #stage { position:relative; width:960px; height:540px; overflow:hidden; font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; color:var(--ink);
+           background: radial-gradient(1200px 600px at 20% 10%, #e9effc 0%, transparent 60%), radial-gradient(900px 500px at 90% 90%, #f4ecfa 0%, transparent 60%), #f3f4f8; }
+  .abs { position:absolute; }
+  .win { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 50px rgba(20,20,40,.16), 0 2px 6px rgba(20,20,40,.06); overflow:hidden; }
+  .bar { height:34px; display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .bar img { width:16px; height:16px; }
+  .dots { margin-left:auto; display:flex; gap:14px; color:#9a9aa0; font-size:12px; }
+  .badge { position:absolute; right:-3px; bottom:-3px; width:15px; height:15px; border-radius:50%; background:#ff453a; color:#fff; font:700 9px/15px "Segoe UI",sans-serif; text-align:center; border:2px solid #fff; }
+  /* caption */
+  #cap { left:50%; top:22px; transform:translateX(-50%); background:#fff; border:1px solid var(--line); border-radius:999px; padding:9px 18px; font-size:15px; font-weight:600; white-space:nowrap; box-shadow:0 4px 14px rgba(20,20,40,.06); }
+  #cap b { color:var(--accent); font-weight:600; }
+  /* taskbar */
+  #taskbar { left:0; right:0; bottom:0; height:52px; background:rgba(255,255,255,.82); border-top:1px solid var(--line); display:flex; justify-content:center; align-items:center; gap:10px; }
+  .tb { position:relative; width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .tb img { width:26px; height:26px; }
+  .tb .run { position:absolute; bottom:1px; left:50%; width:14px; height:3px; margin-left:-7px; border-radius:2px; background:#9aa6c4; }
+  #tbWork { overflow:visible; }
+  /* keys */
+  #keys { left:50%; top:200px; transform:translateX(-50%); display:flex; gap:10px; align-items:center; font-size:22px; color:var(--muted); }
+  .key { background:#fff; border:1px solid #d9d9df; border-bottom-width:4px; border-radius:10px; padding:10px 18px; font:600 20px "Cascadia Mono",Consolas,monospace; color:var(--ink); }
+  /* picker */
+  #picker { left:50%; top:126px; width:400px; margin-left:-200px; padding:10px; }
+  .search { border:1px solid var(--accent); border-radius:10px; padding:9px 12px; font-size:14px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; }
+  .search span:last-child { font:11px Consolas,monospace; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
+  .row { display:flex; align-items:center; gap:10px; padding:8px; border-radius:10px; font-size:14px; }
+  .row .ic { position:relative; width:28px; height:28px; }
+  .row .ic img { width:28px; height:28px; }
+  .row .app { color:var(--muted); }
+  .row .name { font-weight:600; }
+  .row .dot { width:7px; height:7px; border-radius:50%; background:var(--ok); }
+  .row .num { margin-left:auto; font:11px Consolas,monospace; color:var(--muted); background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:0 7px; }
+  #hl { left:10px; height:44px; right:10px; border-radius:10px; background:rgba(58,111,240,.12); }
+  /* app window */
+  #app { left:150px; top:84px; width:520px; height:350px; }
+  #app .content { display:flex; height:316px; }
+  #app .side { width:150px; background:#faf9f7; border-right:1px solid var(--line); padding:14px; font-size:12px; color:var(--muted); }
+  #app .side div { height:10px; border-radius:5px; background:#ecebe8; margin:10px 0; }
+  #app .main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  #app .main img { width:44px; }
+  #app .hello { font:500 22px Georgia,serif; color:#3d3929; }
+  #app .input { width:260px; height:38px; border:1px solid var(--line); border-radius:12px; }
+  #who { left:690px; top:150px; width:220px; font-size:13px; color:var(--muted); }
+  #who b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; }
+  /* browser */
+  #browser { left:300px; top:96px; width:470px; height:320px; }
+  #browser .url { margin:10px 14px; background:var(--soft); border-radius:999px; padding:7px 14px; font-size:12px; color:var(--muted); }
+  #browser .page { display:flex; flex-direction:column; align-items:center; gap:12px; padding-top:22px; }
+  #browser .page h3 { margin:0; font-size:20px; font-weight:600; }
+  .gbtn { display:flex; align-items:center; gap:10px; border:1px solid #dadce0; border-radius:999px; padding:10px 22px; font-size:14px; font-weight:600; background:#fff; }
+  .gdot { width:16px; height:16px; border-radius:50%; background:conic-gradient(#ea4335 0 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0); }
+  #openDlg { left:430px; top:250px; width:300px; padding:16px; font-size:13px; }
+  #openDlg .t { font-weight:600; font-size:14px; margin-bottom:12px; }
+  #openDlg .btns { display:flex; justify-content:flex-end; gap:8px; }
+  #openDlg .b1 { background:var(--accent); color:#fff; border-radius:8px; padding:7px 14px; font-weight:600; }
+  #openDlg .b2 { background:var(--soft); border-radius:8px; padding:7px 14px; }
+  /* toast */
+  #toast { right:20px; bottom:68px; width:330px; padding:13px 16px; display:flex; gap:12px; align-items:center; }
+  #toast .ic { position:relative; width:32px; height:32px; }
+  #toast .ic img { width:32px; height:32px; }
+  #toast .t1 { font-weight:600; font-size:14px; display:flex; align-items:center; gap:7px; }
+  #toast .ck { width:17px; height:17px; border-radius:50%; background:var(--ok); color:#fff; font-size:11px; text-align:center; line-height:17px; }
+  #toast .t2 { font-size:12px; color:var(--muted); margin-top:2px; }
+  /* cursor */
+  #cursor { width:22px; height:22px; }
+  #spy { width:92px; }
+</style></head>
+<body>
+<div id="stage">
+  <div id="cap" class="abs"></div>
+
+  <div id="keys" class="abs"><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">Space</span></div>
+
+  <div id="app" class="abs win">
+    <div class="bar"><span style="position:relative;display:inline-flex"><img src="../img/logos/claude.png"><span class="badge" style="width:11px;height:11px;font-size:7px;line-height:11px;right:-5px;bottom:-4px">W</span></span>&nbsp;Claude Work<span class="dots">—&nbsp;&nbsp;▢&nbsp;&nbsp;✕</span></div>
+    <div class="content">
+      <div class="side">Chats<div></div><div style="width:70%"></div><div style="width:85%"></div><div style="width:60%"></div></div>
+      <div class="main"><img src="../img/logos/claude.png"><div class="hello">Good morning, Work</div><div class="input"></div></div>
+    </div>
+  </div>
+  <div id="who" class="abs"><b>Its own login, chats and icon</b>Same Claude install. A separate data folder for each clone.</div>
+
+  <div id="browser" class="abs win">
+    <div class="bar">● ● ●<span style="margin-left:8px">claude.ai</span></div>
+    <div class="url">claude.ai/login</div>
+    <div class="page"><img src="../img/logos/claude.png" style="width:36px"><h3>Sign in to Claude</h3><div class="gbtn" id="gbtn"><span class="gdot"></span>Continue with Google</div></div>
+  </div>
+  <div id="openDlg" class="abs win"><div class="t">Open Claude?</div><div style="color:#6e6e73;margin-bottom:14px">claude.ai wants to open this application.</div><div class="btns"><span class="b2">Cancel</span><span class="b1" id="openBtn">Open Claude</span></div></div>
+
+  <div id="picker" class="abs win">
+    <div class="search"><span>⌕ &nbsp;Search clones</span><span>Esc</span></div>
+    <div id="hl" class="abs"></div>
+    <div class="row"><span class="ic"><img src="../img/logos/claude.png"><span class="badge">W</span></span><span><span class="app">Claude · </span><span class="name">Work</span></span><span class="num">1</span></div>
+    <div class="row"><span class="ic"><img src="../img/logos/claude.png"><span class="badge" style="background:#5b8def">P</span></span><span><span class="app">Claude · </span><span class="name">Personal</span></span><span class="dot"></span><span class="num">2</span></div>
+    <div class="row"><span class="ic"><img src="../img/logos/chatgpt.png" style="background:#fff;border-radius:7px"><span class="badge" style="background:#34c759">P</span></span><span><span class="app">ChatGPT · </span><span class="name">Pessoal</span></span><span class="num">3</span></div>
+  </div>
+
+  <div id="toast" class="abs win">
+    <span class="ic"><img src="../img/logos/claude.png"><span class="badge">W</span></span>
+    <div><div class="t1"><span class="ck">✓</span>Login delivered to Claude Work</div><div class="t2">You can switch back to the app. Nothing left your PC.</div></div>
+  </div>
+
+  <img id="spy" class="abs" src="../img/spy-wave.png">
+
+  <div id="taskbar" class="abs">
+    <div class="tb" style="background:#2b6be0;width:30px;height:30px;border-radius:7px"></div>
+    <div class="tb"><img src="../img/logos/vscode.png"></div>
+    <div class="tb"><img src="../img/logos/claude.png"><span class="run"></span></div>
+    <div class="tb" id="tbWork"><span style="position:relative;display:inline-flex"><img src="../img/logos/claude.png"><span class="badge">W</span></span><span class="run" id="tbRun"></span></div>
+    <div class="tb"><img src="../img/logos/chatgpt.png" style="background:#fff;border-radius:6px"></div>
+  </div>
+
+  <svg id="cursor" class="abs" viewBox="0 0 22 22"><path d="M3 2 L3 18 L7.5 14 L10.5 20.5 L13 19.4 L10.1 13 L16 13 Z" fill="#1d1d1f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+<script>
+  const T = 12;                                   // loop length, seconds
+  const $ = id => document.getElementById(id);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = v => 1 - Math.pow(1 - v, 3);      // ease-out cubic
+  const spring = v => { v = clamp(v); return 1 - Math.cos(v * Math.PI * 1.5) * Math.exp(-5 * v) * (1 - v) - (1 - v) * 0 ; };
+  // 0..1 progress of [a,b], eased
+  const seg = (t, a, b) => ease(clamp((t - a) / (b - a)));
+  // visible window [a,b] with fade in/out
+  const vis = (t, a, b, f = .3) => Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const set = (id, o, tr) => { const e = $(id); e.style.opacity = o; e.style.transform = tr || ''; e.style.visibility = o <= .001 ? 'hidden' : 'visible'; };
+
+  const captions = [
+    [0.0, 3.9, 'Press <b>Ctrl + Shift + Space</b> anywhere'],
+    [3.9, 6.6, 'Each clone opens as <b>its own app</b>'],
+    [6.6, 9.4, 'Sign in through the browser, as usual'],
+    [9.4, 12.0, 'The login goes back to <b>the clone that asked</b>'],
+  ];
+
+  function frame(t) {
+    t = ((t % T) + T) % T;
+    // caption
+    const c = captions.find(c => t >= c[0] && t < c[1]);
+    $('cap').innerHTML = c[2];
+    const cp = vis(t, c[0], c[1], .25);
+    set('cap', cp, 'translateX(-50%) translateY(' + lerp(-8, 0, cp) + 'px)');
+
+    // 1) keys, then the picker springs in
+    const k = vis(t, .3, 1.5, .25);
+    set('keys', k, 'translateX(-50%) scale(' + lerp(.92, 1, k) + ')');
+    const pk = vis(t, 1.4, 4.1, .35);
+    const pin = clamp((t - 1.4) / .45), pop = pin < 1 ? lerp(.9, 1.03, ease(pin)) : 1.03 - .03 * seg(t, 1.85, 2.1);
+    set('picker', pk, 'scale(' + (t < 2.1 ? pop : 1) + ')');
+    // highlight moves from row 3 to row 1 (most used first: it sits on 1 already, we show 2 -> 1)
+    const hy = t < 2.4 ? 104 : lerp(104, 52, seg(t, 2.4, 2.8));
+    $('hl').style.top = hy + 'px';
+
+    // cursor path: off -> picker row 1 (click at 3.3) -> Google button (click 7.6) -> dialog button (8.7) -> off
+    let cx = 980, cy = 420;
+    if (t > 2.4 && t < 4.0) { const p = seg(t, 2.4, 3.2); cx = lerp(820, 560, p); cy = lerp(420, 200, p); }
+    if (t >= 6.8 && t < 9.4) {
+      if (t < 7.6) { const p = seg(t, 6.8, 7.5); cx = lerp(860, 560, p); cy = lerp(430, 262, p); }
+      else { const p = seg(t, 7.9, 8.6); cx = lerp(560, 690, p); cy = lerp(262, 335, p); }
+    }
+    const press = (t > 3.2 && t < 3.45) || (t > 7.5 && t < 7.75) || (t > 8.6 && t < 8.85);
+    set('cursor', (t > 2.4 && t < 4.0) || (t > 6.8 && t < 9.3) ? 1 : 0, 'scale(' + (press ? .82 : 1) + ')');
+    $('cursor').style.left = cx + 'px'; $('cursor').style.top = cy + 'px';
+
+    // 2) the clone's window rises; its taskbar button appears with the W badge
+    const a = Math.max(vis(t, 3.9, 6.9, .4), vis(t, 9.3, 12.2, .4));   // back when the login arrives
+    set('app', a, 'translateY(' + lerp(26, 0, seg(t, 3.9, 4.5)) + 'px) scale(' + lerp(.97, 1, seg(t, 3.9, 4.5)) + ')');
+    set('who', vis(t, 4.4, 6.7, .35), 'translateX(' + lerp(12, 0, seg(t, 4.4, 4.9)) + 'px)');
+    const tbw = t < 3.9 ? 0 : 1;
+    const tbIn = seg(t, 3.9, 4.4);
+    $('tbWork').style.width = (40 * (tbw ? tbIn : 0)) + 'px';
+    $('tbWork').style.opacity = tbIn; $('tbWork').style.transform = 'scale(' + lerp(.6, 1, tbIn) + ')';
+    $('tbRun').style.background = t > 4.2 ? '#3a6ff0' : '#9aa6c4';
+
+    // 3) browser sign-in, then "Open Claude?"
+    set('browser', vis(t, 6.7, 9.6, .35), 'translateY(' + lerp(20, 0, seg(t, 6.7, 7.2)) + 'px)');
+    $('gbtn').style.background = (t > 7.5 && t < 7.8) ? '#eef3fe' : '#fff';
+    set('openDlg', vis(t, 7.85, 9.0, .25), 'scale(' + lerp(.94, 1, seg(t, 7.85, 8.15)) + ')');
+    $('openBtn').style.filter = (t > 8.6 && t < 8.85) ? 'brightness(.85)' : 'none';
+
+    // 4) toast slides in bottom-right, the agent waves
+    const ts = vis(t, 9.4, 11.8, .35);
+    set('toast', ts, 'translateY(' + lerp(16, 0, seg(t, 9.4, 9.9)) + 'px)');
+    const sp = vis(t, 9.6, 11.8, .35);
+    $('spy').style.left = '60px'; $('spy').style.top = '300px';
+    set('spy', sp, 'translateY(' + lerp(30, 0, seg(t, 9.6, 10.1)) + 'px) rotate(' + (Math.sin(t * 7) * 4 * sp) + 'deg)');
+  }
+
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) frame(parseFloat(q.get('t')));
+  else { const t0 = performance.now(); (function loop() { frame((performance.now() - t0) / 1000); requestAnimationFrame(loop); })(); }
+</script>
+</body></html>
