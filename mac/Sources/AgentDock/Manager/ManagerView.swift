@@ -170,6 +170,31 @@ struct ManagerView: View {
                 .padding(.top, 16)
                 .opacity(dirty ? 1 : 0.45)
                 .disabled(!dirty)
+                if model.hasPendingChanges(p), model.isOpen(p) || model.restarting.contains(p.id) {
+                    HStack(alignment: .center, spacing: 12) {
+                        Text(L("Desktop and Finder already show the new icon. The Dock (and a new name) change when \(p.wrapperDisplayName) reopens.",
+                               "A Mesa e o Finder já mostram o ícone novo. O Dock (e um nome novo) mudam quando o \(p.wrapperDisplayName) reabrir."))
+                            .font(.system(size: 12)).foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button(model.restarting.contains(p.id) ? L("Reopening…", "Reabrindo…") : L("Apply now", "Aplicar agora")) {
+                            model.applyNow(p)
+                        }
+                        .buttonStyle(SecondaryButton())
+                        .disabled(model.restarting.contains(p.id))
+                        .help(L("Quits and reopens the clone", "Fecha e reabre o clone"))
+                    }
+                    .padding(.top, 10)
+                }
+                if let message = model.errorMessage {
+                    HStack(spacing: 10) {
+                        Text(message).font(.system(size: 12)).foregroundStyle(Theme.warn)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button("OK") { model.errorMessage = nil }.buttonStyle(QuietButton(color: Theme.muted))
+                    }
+                    .padding(.top, 8)
+                }
             }
 
             Card {

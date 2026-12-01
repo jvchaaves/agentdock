@@ -1,5 +1,5 @@
 # Builds the macOS version (mac/, SwiftPM) on GitHub's Mac machines: compiles, runs the test
-# executable and assembles an unsigned AgentDock.app, kept as a workflow artifact.
+# executable and assembles an unsigned universal AgentDock.app and DMG, kept as workflow artifacts.
 name: macOS build
 
 on:
@@ -38,10 +38,19 @@ jobs:
           path: mac/snapshots/*.png
           if-no-files-found: warn
 
-      - name: App bundle (unsigned, Apple Silicon)
+      - name: App bundle and DMG (unsigned, universal)
         run: |
-          ARM64_ONLY=1 ./scripts/build-app.sh
+          ./scripts/build-app.sh
+          lipo -archs dist/AgentDock.app/Contents/MacOS/AgentDock
+          ./scripts/make-dmg.sh
           ditto -c -k --keepParent dist/AgentDock.app dist/AgentDock-mac.zip
+
+      - name: Keep the DMG
+        uses: actions/upload-artifact@v7
+        with:
+          name: AgentDock-mac-dmg
+          path: mac/dist/AgentDock-*.dmg
+          if-no-files-found: error
 
       - name: Keep the app
         uses: actions/upload-artifact@v7

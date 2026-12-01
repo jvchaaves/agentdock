@@ -55,9 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func setUpStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            let icon = Assets.mascot("spy-icon")
-            icon?.size = NSSize(width: 20, height: 20)
-            button.image = icon
+            button.image = Assets.menuBarIcon()
             button.toolTip = "AgentDock"
             button.target = self
             button.action = #selector(statusClicked(_:))

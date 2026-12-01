@@ -73,6 +73,21 @@ enum Assets {
     static func mascot(_ name: String) -> NSImage? { image(name, "mascot") }
     static func logo(_ name: String) -> NSImage? { image(name, "logos") }
 
+    /// Menu bar glyph: one-color template, so macOS tints it like every other menu bar icon
+    /// (black or white with the menu bar, no background).
+    static func menuBarIcon() -> NSImage? {
+        let icon = NSImage(size: NSSize(width: 18, height: 18))
+        for suffix in ["", "@2x", "@3x"] {
+            guard let url = bundle.url(forResource: "MenuBarIconTemplate\(suffix)", withExtension: "png", subdirectory: "menubar"),
+                  let rep = NSImageRep(contentsOf: url) else { continue }
+            rep.size = icon.size
+            icon.addRepresentation(rep)
+        }
+        guard !icon.representations.isEmpty else { return nil }
+        icon.isTemplate = true
+        return icon
+    }
+
     /// The agent face whose color is closest to the clone's (purple, blue or green), like Windows.
     static func faceName(for hex: String) -> String {
         guard let c = NSColor(hex: hex)?.usingColorSpace(.deviceRGB) else { return "face-blue" }
