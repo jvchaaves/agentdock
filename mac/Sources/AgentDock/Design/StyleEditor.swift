@@ -7,7 +7,7 @@ import AgentDockCore
 struct CloneDraft: Equatable {
     var recipeID: String
     var name: String = ""
-    var tint: String = Profile.palette[0]
+    var tint: String = IconSpec.palette[0]
     var look: IconLook = .app
     var mono = false
     var showsBadge = true
@@ -95,7 +95,7 @@ struct StyleEditor: View {
 
             FieldLabel(text: L("Color", "Cor"))
             HStack(spacing: 9) {
-                ForEach(Array(Profile.palette.enumerated()), id: \.element) { i, hex in
+                ForEach(Array(IconSpec.palette.enumerated()), id: \.element) { i, hex in
                     Button { draft.tint = hex } label: {
                         Circle().fill(Theme.tint(hex)).frame(width: 26, height: 26)
                             .overlay(Circle().strokeBorder(Theme.win, lineWidth: draft.tint == hex ? 3 : 0))
