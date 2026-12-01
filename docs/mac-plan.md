@@ -708,4 +708,10 @@ O Windows ganhou coisas que o Mac também deve ter. Encaixe em cada marco:
 |---|---|
 | M0 Spike num Mac real | **Pendente** (precisa de um Mac com tela; ver seção 10) |
 | M1 Renomear e migrar | **Feito** (dezembro de 2026): código em `mac/`, alvos/bundle IDs/pastas renomeados, migração da pasta `LotsOfAgents` com os bundle IDs antigos preservados, fallback das chaves `TwoCursors*`. Compila e passa nos testes no macOS 26 / Swift 6.3 pelo GitHub Actions (`.github/workflows/mac.yml`), que também gera um `AgentDock.app` sem assinatura. |
-| M2–M8 | A fazer. M2 (núcleo) e M3 (base de design) não dependem do M0 e podem começar já. |
+| M2 Núcleo novo | **Feito**: visuais de ícone (app, agente, inicial, imagem), preto e branco, moldura + selo como no Windows, `settings.json`, `usage.json`, atalho e link na Mesa por clone. |
+| M3 Base de design | **Feito** no visual limpo (sem sombra de caneta nem fonte de mão), claro e escuro, EN/PT-BR, mascote e logos. |
+| M4 Residente | **Feito**: barra de menus (sem ícone no Dock), atalho global via Carbon, seletor flutuante (mais usados, ponto de aberto, 1–9), abrir ao iniciar a sessão (`SMAppService`). |
+| M5 Onboarding | **Feito**: Olá (3 rostos), escolher app, personalizar com prévia (Dock/Spotlight), atalho, tela final; trilha de pegadas. |
+| M6 Gerenciador | **Feito**: lista + editor ao vivo, abrir/Finder/pasta, atalho por clone, apagar mantendo ou limpando dados, ajustes. Telas antigas removidas. |
+| M7 Login | **Não precisa de roteador no Mac**: cada clone é um app e assume `claude://` ao abrir (comportamento do original). O onboarding e o gerenciador explicam isso. Confirmar no M0 com um login real. |
+| M8 Acabamento | Parcial: modo escuro e EN/PT prontos. Falta assinatura/notarização, DMG e o teste num Mac de verdade (M0). |

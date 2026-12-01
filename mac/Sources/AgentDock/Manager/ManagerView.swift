@@ -131,7 +131,8 @@ struct ManagerView: View {
 
     private func editor(_ p: Profile) -> some View {
         let binding = Binding<CloneDraft>(get: { draft ?? CloneDraft(profile: p) }, set: { draft = $0 })
-        let dirty = draft.map { d -> Bool in var q = p; d.apply(to: &q); return q != p } ?? false
+        // compare what the editor shows, not the stored profile (unset fields read as "off" there)
+        let dirty = draft.map { $0 != CloneDraft(profile: p) } ?? false
         return VStack(alignment: .leading, spacing: 14) {
             // hero
             HStack(spacing: 18) {

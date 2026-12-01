@@ -130,6 +130,21 @@ Start menu and opens the onboarding.
 > there would be invisible to Explorer and your browser. The installer detects this and finishes the
 > install through Explorer automatically.
 
+### macOS (preview)
+
+The Mac version lives in [`mac/`](mac/) (SwiftUI, macOS 14+) and has the same experience: menu bar app,
+picker on <kbd>⌃</kbd> <kbd>⇧</kbd> <kbd>Space</kbd>, onboarding, clone manager, a shortcut per clone, icon looks, EN/PT-BR,
+light and dark. Each clone is its own app in `~/Applications` (Dock, ⌘-Tab, Spotlight), so a browser sign-in
+goes back to the clone you opened last without any setup.
+
+It isn't released yet (no signed/notarized build). To try it, on a Mac with Xcode or the Command Line Tools:
+
+```sh
+cd mac && ./scripts/build-app.sh && open "dist/AgentDock.app"
+```
+
+Every push builds it on GitHub's Macs, runs the tests and renders the screens
+([macOS build](../../actions/workflows/mac.yml)).
 ## Use
 
 1. **Onboarding:** say hi to the agents, pick an app, make the clone yours, choose a shortcut.
@@ -221,8 +236,8 @@ opens inherits it, and changing it made the browser start on a blank profile dur
   clone is a shortcut plus the small watcher above. The official app is never copied or modified.
 - The macOS **full-home overlay** maps to the per-app environment variables above. Cursor's `~/.cursor`
   (user rules, skills) stays shared between Cursor clones.
-- New here: onboarding, floating picker, clone styles, sign-in routing. A macOS version with these is
-  planned.
+- New here: onboarding, floating picker, clone styles, sign-in routing. The macOS version in `mac/` has them
+  too (preview).
 </details>
 
 ## Releasing a new version
