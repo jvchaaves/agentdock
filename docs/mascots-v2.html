@@ -1,0 +1,257 @@
+<title>Lot Mascot Lineup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: lineup of 4 character directions (cards), then a live welcome window + footprint trail (style A) that adopts the selected direction with a blur/scale swap. Motion tokens follow transitions.dev principles: one shared scale, transform/opacity/filter only, reduced-motion safe. */
+:root{
+  --bg:#eeebe5; --card:#fbfaf7; --ink:#1f1c19; --muted:#6c665e; --line:#e1dcd3; --stage:#f3efe8; --win:#f8f7f4;
+  --accent:#2f6fe4; --trail:#cdc5b8; --print:#5B8DEF;
+  --blue:#4C8DF6; --green:#3DBE6B; --purple:#A866F0; --orange:#FF9A2E; --pink:#FF7F9B; --cream:#F2E5CC; --dark:#1d1a17;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --hand:"Caveat","Segoe Print",cursive;
+  /* motion tokens */
+  --t-fast:160ms; --t-base:320ms; --t-slow:560ms;
+  --e-out:cubic-bezier(.22,1,.36,1); --e-spring:cubic-bezier(.34,1.56,.64,1); --e-bounce:cubic-bezier(.3,1.8,.5,1);
+  --t-blur:6px; --t-scale:.94;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12110f; --card:#1c1a18; --ink:#f2eee8; --muted:#a39b90; --line:#2f2b27; --stage:#24211e; --win:#1e1c1a; --accent:#7aa6ff; --trail:#4a443d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12110f; --card:#1c1a18; --ink:#f2eee8; --muted:#a39b90; --line:#2f2b27; --stage:#24211e; --win:#1e1c1a; --accent:#7aa6ff; --trail:#4a443d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font:800 clamp(28px,4.4vw,40px)/1.05 var(--display);margin:0;letter-spacing:-.02em}
+h2{font:800 22px/1.1 var(--display);margin:18px 0 0}
+.sub{color:var(--muted);margin:6px 0 0;max-width:68ch}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--card)}
+.seg button{border:none;background:transparent;padding:3px 9px;color:var(--muted);border-radius:6px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--stage);color:var(--ink)}
+
+.lineup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.lineup{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.lineup{grid-template-columns:1fr}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;color:var(--ink);transition:border-color var(--t-fast),box-shadow var(--t-base) var(--e-out),transform var(--t-base) var(--e-spring)}
+.card:hover{transform:translateY(-2px)}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.card .st{background:var(--stage);height:190px;display:grid;place-items:center;position:relative}
+.card svg{width:250px;max-width:96%;height:auto;aspect-ratio:300/200;overflow:visible}
+.card .in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.card b{font:800 17px var(--display)}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.card .vibe{font-size:11px;font-weight:600;color:var(--muted)}
+
+.win{background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 30px 70px -34px rgba(0,0,0,.45)}
+.tb{display:flex;align-items:center;gap:8px;height:36px;padding:0 0 0 12px;font-size:12px;color:var(--muted)}
+.tb .ctl{margin-left:auto;display:flex}.tb .ctl i{width:42px;height:36px;display:grid;place-items:center;font-style:normal}
+.screen{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+@media (max-width:720px){.screen{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--stage);position:relative;display:grid;place-items:center;min-height:320px}
+.stage svg{width:360px;max-width:94%;height:auto;aspect-ratio:300/200;overflow:visible}
+.bubble{position:absolute;top:20px;left:50%;transform:translateX(-50%);background:var(--win);border:1.5px solid var(--ink);border-radius:14px;padding:3px 14px 5px;font:600 21px/1.1 var(--hand);white-space:nowrap}
+.bubble span{display:inline-block;transition:filter var(--t-base) var(--e-out),opacity var(--t-base) var(--e-out),transform var(--t-base) var(--e-out)}
+.bubble span.out{filter:blur(var(--t-blur));opacity:0;transform:scale(var(--t-scale))}
+.swap{transition:filter var(--t-base) var(--e-out),opacity var(--t-base) var(--e-out),transform var(--t-slow) var(--e-spring)}
+.swap.out{filter:blur(var(--t-blur));opacity:0;transform:scale(var(--t-scale))}
+.copy{padding:40px 34px 26px;display:flex;flex-direction:column;gap:14px}
+.copy h3{font:800 32px/1.05 var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.copy p{margin:0;color:var(--muted)}
+.cta{margin-top:auto;font:600 15px var(--body);background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px 18px;transition:transform var(--t-base) var(--e-spring)}
+.cta:hover{transform:translateY(-2px)}
+.cta:active{transform:scale(.97)}
+.trail{border-top:1px solid var(--line);padding:6px 20px 8px}
+.trail svg{width:100%;height:auto;aspect-ratio:728/104;display:block;overflow:visible}
+.trail .path{fill:none;stroke:var(--trail);stroke-width:2.5;stroke-dasharray:1 8;stroke-linecap:round}
+.trail .stop{fill:var(--win);stroke:var(--trail);stroke-width:2;transition:stroke var(--t-base),fill var(--t-base)}
+.trail .stop.done{stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 14%,var(--win))}
+.trail .lbl{font:600 11px var(--body);fill:var(--muted);text-anchor:middle}
+.trail .lbl.done{fill:var(--accent)}
+.trail .print{fill:var(--print);opacity:0;transform-box:fill-box;transform-origin:center}
+.trail .print.on{animation:printIn var(--t-base) var(--e-bounce) forwards}
+@keyframes printIn{from{opacity:0;transform:scale(.3)}to{opacity:.75;transform:scale(1)}}
+
+/* characters: shared hover behaviour, neighbours lift with falloff (set by JS) */
+.agent{cursor:pointer}
+.agent .lift{transition:transform var(--t-slow) var(--e-spring)}
+.agent .bod{transform-box:fill-box;transform-origin:50% 100%;transition:transform var(--t-base) var(--e-bounce)}
+.agent:hover .bod,.agent.poke .bod{transform:scale(1.06,.95)}
+.happy,.heart{opacity:0;transition:opacity var(--t-fast)}
+.agent:hover .happy,.agent.poke .happy{opacity:1}
+.agent:hover .calm,.agent.poke .calm{opacity:0}
+.agent:hover .heart,.agent.poke .heart{opacity:1;animation:float 1s ease-out infinite}
+.idle{animation:idle 3.2s ease-in-out infinite}
+.calm{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.tuft{transform-box:fill-box;transform-origin:50% 100%}
+.agent:hover .tuft{animation:wiggle .5s ease-in-out 2}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg)}70%{transform:rotate(12deg)}}
+.refs{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.swap.out,.bubble span.out{filter:none;transform:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="fur" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#fff" opacity=".35"/></pattern>
+  <filter id="sticker" x="-12%" y="-12%" width="124%" height="124%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feOffset in="d" dx="0" dy="4" result="s0"/><feFlood flood-color="#000" flood-opacity=".18"/><feComposite in2="s0" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+
+<div class="wrap">
+  <header>
+    <h1>Lot: 4 personalidades</h1>
+    <p class="sub">Mascotes originais inspirados nas qualidades das referências: formas grossas e olhos enormes (como o Duolingo), pelúcia macia e personalizável (como o Jolly, do Muse), vinil de colecionador e adesivo. Passe o mouse: o Lot pula e os vizinhos acompanham. Clique num cartão para levar o estilo à tela de boas-vindas.</p>
+  </header>
+  <div class="controls"><span>Tema</span><span class="seg" id="tseg"><button data-t="" aria-pressed="true">Sistema</button><button data-t="light" aria-pressed="false">Claro</button><button data-t="dark" aria-pressed="false">Escuro</button></span></div>
+
+  <div class="lineup" id="lineup"></div>
+
+  <h2>Na tela de boas-vindas, com a pegada A</h2>
+  <div class="win">
+    <div class="tb">Lots of Agents<div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+    <div class="screen">
+      <div class="stage"><span class="bubble"><span id="say">Psiu… quer um gêmeo?</span></span><svg viewBox="0 0 300 200" id="big" class="swap" role="img" aria-label="Lot e dois clones"></svg></div>
+      <div class="copy"><h3>Bem-vindo ao Lots of Agents</h3><p>Deixe várias contas dos seus apps de IA conectadas ao mesmo tempo. Cada uma vira um app próprio no seu PC.</p><button class="cta" id="cta">Criar meu primeiro clone →</button></div>
+    </div>
+    <div class="trail"><svg viewBox="0 0 728 104" id="trail"></svg></div>
+  </div>
+  <p class="refs">Referências: <a href="https://www.duolingo.com" style="color:inherit">Duolingo</a>, Jolly do Meta Muse (<a href="https://axios.com/2026/09/25/ai-doom-meta-muse-mascot" style="color:inherit">Axios</a>, <a href="https://dezeen.com/2026/09/25/meta-debuts-tamagotchi-style-ai-agent" style="color:inherit">Dezeen</a>) e transições de <a href="https://transitions.dev/" style="color:inherit">transitions.dev</a>. Os personagens aqui são originais.</p>
+</div>
+
+<script>
+(function(){
+  var HEART = '<path class="heart" d="M60 4c-3-5-11-3-9 3 1 4 9 8 9 8s8-4 9-8c2-6-6-8-9-3z" fill="var(--pink)" transform="translate(30,-14)"/>';
+  function eyesBig(dx){ dx = dx||0;
+    return '<g class="calm"><circle cx="'+(44+dx)+'" cy="58" r="14" fill="#fff"/><circle cx="'+(76+dx)+'" cy="58" r="14" fill="#fff"/><circle cx="'+(47+dx)+'" cy="60" r="7.5" fill="var(--dark)"/><circle cx="'+(79+dx)+'" cy="60" r="7.5" fill="var(--dark)"/><circle cx="'+(49+dx)+'" cy="57" r="2.6" fill="#fff"/><circle cx="'+(81+dx)+'" cy="57" r="2.6" fill="#fff"/></g>'
+      + '<g class="happy"><path d="M33 60q11-12 22 0M65 60q11-12 22 0" stroke="var(--dark)" stroke-width="5" fill="none" stroke-linecap="round"/></g>'; }
+  var STYLES = {
+    chunky:{ name:"Chunky", line:"Formas grossas, olhos gigantes, cores chapadas e um topete. Energia de app de hábito.", vibe:"Inspiração: Duolingo",
+      draw:function(c){ return '<g class="bod">'
+        + '<g class="tuft"><path d="M50 30q2-14 10-16q-2 8 2 14M62 28q6-12 16-10q-6 6-6 12" fill="'+c+'"/></g>'
+        + '<ellipse cx="44" cy="114" rx="13" ry="6" fill="var(--orange)"/><ellipse cx="76" cy="114" rx="13" ry="6" fill="var(--orange)"/>'
+        + '<rect x="14" y="26" width="92" height="88" rx="34" fill="'+c+'"/>'
+        + '<path d="M24 92q36 26 72 0v4q0 16-36 16t-36-16z" fill="#000" opacity=".12"/>'
+        + '<ellipse cx="60" cy="96" rx="26" ry="14" fill="#fff" opacity=".22"/>'
+        + '<path d="M8 68q-6 14 6 22l6-18z" fill="'+c+'"/><path d="M112 68q6 14-6 22l-6-18z" fill="'+c+'"/>'
+        + eyesBig() + '<path d="M51 78q9 10 18 0z" fill="var(--dark)"/><path d="M55 82q5 4 10 0" fill="var(--pink)"/>'
+        + '</g>' + HEART; } },
+    plush:{ name:"Pelúcia", line:"Corpo felpudo cor creme, olhos de botão. O clone ganha um gorrinho e cachecol na sua cor, como uma fantasia.", vibe:"Inspiração: Jolly (Meta Muse)",
+      draw:function(c){ return '<g class="bod">'
+        + '<g filter="url(#fur)"><ellipse cx="38" cy="30" rx="10" ry="9" fill="var(--cream)"/><ellipse cx="82" cy="30" rx="10" ry="9" fill="var(--cream)"/>'
+        + '<ellipse cx="60" cy="72" rx="46" ry="44" fill="var(--cream)"/><ellipse cx="42" cy="114" rx="12" ry="7" fill="var(--cream)"/><ellipse cx="78" cy="114" rx="12" ry="7" fill="var(--cream)"/></g>'
+        + '<ellipse cx="38" cy="31" rx="5" ry="4.5" fill="var(--pink)" opacity=".45"/><ellipse cx="82" cy="31" rx="5" ry="4.5" fill="var(--pink)" opacity=".45"/>'
+        + '<path d="M22 46q38-34 76 0q-6 4-38 4t-38-4z" fill="'+c+'"/><circle cx="60" cy="20" r="7" fill="'+c+'"/><path d="M24 46h72" stroke="#fff" stroke-width="3" opacity=".35"/>'
+        + '<g class="calm"><circle cx="47" cy="68" r="4.2" fill="var(--dark)"/><circle cx="73" cy="68" r="4.2" fill="var(--dark)"/></g>'
+        + '<g class="happy"><path d="M42 69q5-6 10 0M68 69q5-6 10 0" stroke="var(--dark)" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+        + '<path d="M55 78q5 5 10 0" stroke="var(--dark)" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        + '<path d="M28 94q32 14 64 0v8q-32 14-64 0z" fill="'+c+'"/><rect x="74" y="98" width="10" height="20" rx="4" fill="'+c+'"/>'
+        + '</g>' + HEART; } },
+    vinyl:{ name:"Vinil", line:"Bonequinho de vinil de colecionador: brilho, orelhinhas pontudas e um sorriso arteiro de dentinhos.", vibe:"Inspiração: designer toys kawaii",
+      draw:function(c){ return '<g class="bod">'
+        + '<path d="M26 36L20 8L46 28Z" fill="'+c+'"/><path d="M94 36L100 8L74 28Z" fill="'+c+'"/><path d="M28 30L25 16L38 27Z" fill="var(--pink)" opacity=".6"/><path d="M92 30L95 16L82 27Z" fill="var(--pink)" opacity=".6"/>'
+        + '<rect x="40" y="104" width="14" height="14" rx="6" fill="'+c+'"/><rect x="66" y="104" width="14" height="14" rx="6" fill="'+c+'"/>'
+        + '<path d="M60 24C92 24 106 46 106 72S88 112 60 112 14 98 14 72 28 24 60 24Z" fill="'+c+'"/>'
+        + '<path d="M28 52q6-18 26-22" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/><circle cx="92" cy="50" r="3.5" fill="#fff" opacity=".6"/>'
+        + '<g class="calm"><ellipse cx="44" cy="64" rx="8" ry="10" fill="var(--dark)"/><ellipse cx="76" cy="64" rx="8" ry="10" fill="var(--dark)"/><circle cx="46" cy="60" r="3" fill="#fff"/><circle cx="78" cy="60" r="3" fill="#fff"/></g>'
+        + '<g class="happy"><path d="M36 66q8-9 16 0M68 66q8-9 16 0" stroke="var(--dark)" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+        + '<path d="M44 82q16 14 32 0z" fill="var(--dark)"/><path d="M47 83l3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/>'
+        + '</g>' + HEART; } },
+    sticker:{ name:"Adesivo", line:"Gota de cabeça para baixo com borda branca de adesivo, retícula e um brotinho. Fica ótimo em ícone pequeno.", vibe:"Inspiração: stickers e marcas de app",
+      draw:function(c){ return '<g class="bod"><g filter="url(#sticker)">'
+        + '<g class="tuft"><path d="M60 24c0-8 2-12 5-16" stroke="#2f8f5d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M65 10c6-7 16-6 19-2-5 7-13 8-19 2z" fill="#3DBE6B"/></g>'
+        + '<path d="M60 22C78 40 104 58 104 82C104 102 86 116 60 116S16 102 16 82C16 58 42 40 60 22Z" fill="'+c+'"/>'
+        + '<path d="M60 22C78 40 104 58 104 82C104 102 86 116 60 116S16 102 16 82C16 58 42 40 60 22Z" fill="url(#dots)"/>'
+        + '<g class="calm"><ellipse cx="47" cy="80" rx="5" ry="7" fill="var(--dark)"/><ellipse cx="73" cy="80" rx="5" ry="7" fill="var(--dark)"/></g>'
+        + '<g class="happy"><path d="M41 81q6-7 12 0M67 81q6-7 12 0" stroke="var(--dark)" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>'
+        + '<path d="M55 93q5 5 10 0" stroke="var(--dark)" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        + '<ellipse cx="36" cy="92" rx="6" ry="4" fill="var(--pink)" opacity=".6"/><ellipse cx="84" cy="92" rx="6" ry="4" fill="var(--pink)" opacity=".6"/>'
+        + '</g></g>' + HEART; } }
+  };
+  var ORDER = ["chunky","plush","vinyl","sticker"], cur = "chunky";
+  var LINES = { main:"Prazer, eu sou o Lot!", l:"Eu cuido dos estudos!", r:"Hora do lazer comigo!" };
+  var GREET = "Psiu… quer um gêmeo?";
+
+  function trio(k){
+    var f = STYLES[k].draw;
+    return '<ellipse cx="150" cy="186" rx="132" ry="8" fill="var(--ink)" opacity=".08"/>'
+      + '<g class="agent" data-who="l" data-i="0" transform="translate(8,72) scale(.78)"><g class="lift"><g class="idle" style="animation-delay:.5s">' + f("var(--purple)") + '</g></g></g>'
+      + '<g class="agent" data-who="r" data-i="2" transform="translate(198,72) scale(.78)"><g class="lift"><g class="idle" style="animation-delay:1.1s">' + f("var(--green)") + '</g></g></g>'
+      + '<g class="agent" data-who="main" data-i="1" transform="translate(88,22) scale(1.04)"><g class="lift"><g class="idle">' + f("var(--blue)") + '</g></g></g>';
+  }
+  /* avatar-group style hover: hovered lifts most, neighbours follow with distance falloff */
+  function wire(svg, onSay){
+    var agents = svg.querySelectorAll(".agent");
+    agents.forEach(function(a){
+      a.addEventListener("mouseenter", function(){
+        var i = +a.dataset.i;
+        agents.forEach(function(b){ var d = Math.abs(+b.dataset.i - i); b.querySelector(".lift").style.transform = "translateY(" + (d === 0 ? -14 : -5) + "px)"; });
+        if (onSay) onSay(LINES[a.dataset.who]);
+      });
+      a.addEventListener("mouseleave", function(){ agents.forEach(function(b){ b.querySelector(".lift").style.transform = ""; }); if (onSay) onSay(GREET); });
+      a.addEventListener("click", function(e){ e.stopPropagation(); a.classList.add("poke"); setTimeout(function(){ a.classList.remove("poke"); }, 700); });
+    });
+  }
+  var lineup = document.getElementById("lineup");
+  ORDER.forEach(function(k){
+    var s = STYLES[k];
+    lineup.insertAdjacentHTML("beforeend", '<button class="card" data-k="'+k+'" aria-pressed="'+(k===cur)+'"><span class="st"><svg viewBox="0 0 300 200">'+trio(k)+'</svg></span><span class="in"><b>'+s.name+'</b><span class="vibe">'+s.vibe+'</span><p>'+s.line+'</p></span></button>');
+  });
+  lineup.querySelectorAll(".card").forEach(function(card){
+    wire(card.querySelector("svg"));
+    card.addEventListener("click", function(){ setStyle(card.dataset.k); });
+  });
+
+  var big = document.getElementById("big"), sayEl = document.getElementById("say");
+  function say(t){
+    if (sayEl.textContent === t) return;
+    sayEl.classList.add("out");
+    setTimeout(function(){ sayEl.textContent = t; sayEl.classList.remove("out"); }, 160);
+  }
+  function renderBig(){ big.innerHTML = trio(cur); wire(big, say); }
+  function setStyle(k){
+    if (k === cur) return; cur = k;
+    lineup.querySelectorAll(".card").forEach(function(c){ c.setAttribute("aria-pressed", String(c.dataset.k === k)); });
+    big.classList.add("out");
+    setTimeout(function(){ renderBig(); drawWalker(); big.classList.remove("out"); }, 200);
+  }
+  renderBig();
+
+  /* footprint trail, style A (Lot's own little feet) */
+  var tsvg = document.getElementById("trail");
+  var D = "M40 64 C130 26, 200 92, 270 60 S400 28, 470 58 S600 94, 688 58", LABELS = ["Olá","Escolher app","Personalizar","Atalho"];
+  tsvg.innerHTML = '<path class="path" d="'+D+'"/>';
+  var path = tsvg.querySelector(".path"), L = path.getTotalLength(), stops = [0,.335,.64,1].map(function(f){ return f*L; }), g = "";
+  for (var i = 1; i < 26; i++){
+    var at = i/26*L; if (stops.some(function(s){ return Math.abs(s-at) < 18; })) continue;
+    var p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(L, at+1)), ang = Math.atan2(q.y-p.y, q.x-p.x)*180/Math.PI;
+    g += '<g class="print" data-at="'+at.toFixed(1)+'" transform="translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+ang.toFixed(1)+')"><ellipse cx="-4" cy="-3" rx="4.2" ry="2.8"/><ellipse cx="5" cy="3" rx="4.2" ry="2.8"/></g>';
+  }
+  stops.forEach(function(at,i){ var p = path.getPointAtLength(at); g += '<ellipse class="stop" data-i="'+i+'" cx="'+p.x+'" cy="'+(p.y+4)+'" rx="18" ry="7"/><text class="lbl" data-i="'+i+'" x="'+p.x+'" y="'+(p.y+28)+'">'+LABELS[i]+'</text>'; });
+  g += '<g id="wk"><g id="wkIn" transform="translate(-22,-46) scale(.37)"></g></g>';
+  tsvg.insertAdjacentHTML("beforeend", g);
+  var wk = document.getElementById("wk"), wkIn = document.getElementById("wkIn"), pos = 0, step = 0;
+  function drawWalker(){ wkIn.innerHTML = STYLES[cur].draw("var(--blue)"); }
+  function place(at){
+    var p = path.getPointAtLength(at); wk.setAttribute("transform", "translate("+p.x.toFixed(1)+","+p.y.toFixed(1)+")");
+    tsvg.querySelectorAll(".print").forEach(function(pr){ pr.classList.toggle("on", +pr.dataset.at < at - 6); });
+    tsvg.querySelectorAll(".stop,.lbl").forEach(function(el){ el.classList.toggle("done", stops[+el.dataset.i] <= at + .5); });
+  }
+  function walk(to){
+    var from = pos, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1300;
+    (function frame(now){
+      var k = dur ? Math.min(1, (now - t0)/dur) : 1, e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k+2, 2)/2;
+      place(from + (to - from)*e);
+      wkIn.setAttribute("transform", "translate(-22,"+(-46 - Math.abs(Math.sin(k*Math.PI*6))*5*(1-k))+") scale(.37)");
+      if (k < 1) requestAnimationFrame(frame); else pos = to;
+    })(t0);
+  }
+  drawWalker(); place(0);
+  document.getElementById("cta").addEventListener("click", function(){ step = (step + 1) % 4; if (!step){ pos = 0; place(0); } else walk(stops[step]); });
+  document.querySelectorAll("#tseg button").forEach(function(b){ b.addEventListener("click", function(){
+    if (b.dataset.t) document.documentElement.setAttribute("data-theme", b.dataset.t); else document.documentElement.removeAttribute("data-theme");
+    document.querySelectorAll("#tseg button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); }); });
+})();
+</script>

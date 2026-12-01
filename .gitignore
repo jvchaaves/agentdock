@@ -1,0 +1,5 @@
+dist/
+*.pdb
+*.tmp
+docs/mascots-canva/
+docs/readme-preview.html

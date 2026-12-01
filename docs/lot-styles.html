@@ -1,0 +1,246 @@
+<title>Lot Styles and Trails</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: two review sections. 1) three Lot art styles side by side, each on its own little stage. 2) three footprint trails, each a full-width strip where Lot walks the path and leaves prints. */
+:root{
+  --bg:#efece6; --card:#fbfaf7; --ink:#201d1a; --muted:#6b655d; --line:#e0dbd2; --stage:#f3efe7;
+  --accent:#2f6fe4; --trail:#cfc7ba; --print:#5B8DEF;
+  --blue:#5B8DEF; --green:#3DBE6B; --purple:#B067E9; --pink:#FF7F9B; --leaf:#4CAF7A; --inkline:#2a2421; --paper:#fffdf8;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --hand:"Caveat","Segoe Print",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12110f; --card:#1c1a18; --ink:#f1ede7; --muted:#a39b90; --line:#2f2b27; --stage:#24211e;
+  --accent:#7aa6ff; --trail:#4a443d; --inkline:#0d0b0a; --paper:#2a2622; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12110f; --card:#1c1a18; --ink:#f1ede7; --muted:#a39b90; --line:#2f2b27; --stage:#24211e;
+  --accent:#7aa6ff; --trail:#4a443d; --inkline:#0d0b0a; --paper:#2a2622; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font:800 clamp(28px,4.4vw,40px)/1.05 var(--display);margin:0;letter-spacing:-.02em}
+h2{font:800 24px/1.1 var(--display);margin:22px 0 0}
+.sub{color:var(--muted);margin:0;max-width:66ch}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.stage{background:var(--stage);height:250px;display:grid;place-items:center;position:relative}
+.stage svg{width:300px;max-width:96%;height:auto;aspect-ratio:300/230;overflow:visible}
+.bubble{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink);border:1.5px solid var(--inkline);border-radius:14px;padding:3px 12px 4px;font:600 19px/1.1 var(--hand);white-space:nowrap}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.info b{font:800 18px var(--display)}
+.info p{margin:0;color:var(--muted);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.strip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px 10px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:760px){.strip{grid-template-columns:1fr}}
+.strip .k{font:800 18px var(--display)}
+.strip p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.strip .refs{font-size:12px;color:var(--muted);margin-top:6px}
+.trail svg{width:100%;height:auto;aspect-ratio:728/110;display:block;overflow:visible}
+.trail .path{fill:none;stroke:var(--trail);stroke-width:2.5;stroke-dasharray:1 8;stroke-linecap:round}
+.trail .stop{fill:var(--card);stroke:var(--trail);stroke-width:2}
+.trail .stop.done{stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.trail .lbl{font:600 11px var(--body);fill:var(--muted);text-anchor:middle}
+.trail .lbl.done{fill:var(--accent)}
+.trail .print{fill:var(--print);opacity:0;transition:opacity .35s}
+.trail .print.on{opacity:.75}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.controls button{font:600 13px var(--body);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
+.controls button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.controls .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--card)}
+.controls .seg button{border:none;padding:3px 9px;font-weight:500;color:var(--muted)}
+.controls .seg button[aria-pressed="true"]{background:var(--stage);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* agent hover (shared by all styles) */
+.agent{cursor:pointer}
+.agent .bod{transform-box:fill-box;transform-origin:50% 100%;transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
+.agent:hover .bod,.agent.poke .bod{transform:translateY(-10px) rotate(-3deg) scale(1.04,.97)}
+.happy,.heart{opacity:0;transition:opacity .15s}
+.agent:hover .happy,.agent.poke .happy{opacity:1}
+.agent:hover .calm,.agent.poke .calm{opacity:0}
+.agent:hover .heart,.agent.poke .heart{opacity:1;animation:float 1s ease-out infinite}
+.agent .sprout{transform-box:fill-box;transform-origin:50% 100%}
+.agent:hover .sprout{animation:wiggle .5s ease-in-out 2}
+.idle{animation:idle 3.2s ease-in-out infinite}
+.calm{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}70%{transform:rotate(14deg)}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- wobbly, hand-inked edges -->
+    <filter id="wobble" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+    <!-- paper grain -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0" result="a"/><feComposite in="a" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
+    <!-- gouache: soft blotchy pigment -->
+    <filter id="gouache" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="3" seed="11" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .18 0" result="w"/><feComposite in="w" in2="d" operator="in" result="wa"/><feMerge><feMergeNode in="d"/><feMergeNode in="wa"/></feMerge></filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>Lot, versão feita à mão</h1>
+    <p class="sub">Três estilos de desenho menos "nuvem" e mais orgânicos, e três formatos de pegada para a trilha. Passe o mouse nos Lots: todos reagem.</p>
+  </header>
+  <div class="controls"><span>Tema</span><span class="seg" id="tseg"><button data-t="" aria-pressed="true">Sistema</button><button data-t="light" aria-pressed="false">Claro</button><button data-t="dark" aria-pressed="false">Escuro</button></span></div>
+
+  <h2>Estilos do Lot</h2>
+  <div class="grid3">
+    <article class="card"><div class="stage"><span class="bubble" data-b="1">Oii! Vamos?</span><svg viewBox="0 0 300 230" id="s1" role="img" aria-label="Lot em traço de nanquim"></svg></div>
+      <div class="info"><b>1 · Rabisco</b><p>Traço de caneta tremido, cor que "escapa" um pouco do contorno, como impressão risográfica. Parece desenhado num caderno.</p><div class="tags"><span>caderno</span><span>risografia</span><span>mais divertido</span></div></div></article>
+    <article class="card"><div class="stage"><span class="bubble" data-b="2">Psiu, quer um gêmeo?</span><svg viewBox="0 0 300 230" id="s2" role="img" aria-label="Lot de papel recortado"></svg></div>
+      <div class="info"><b>2 · Recorte de papel</b><p>Formas cortadas na tesoura, com sombrinha de papel, textura e pontinho de costura. Mais artesanal e aconchegante.</p><div class="tags"><span>papel</span><span>costura</span><span>mais quentinho</span></div></div></article>
+    <article class="card"><div class="stage"><span class="bubble" data-b="3">Eba, mais amigos!</span><svg viewBox="0 0 300 230" id="s3" role="img" aria-label="Lot pintado em guache"></svg></div>
+      <div class="info"><b>3 · Seixo de guache</b><p>Corpo de pedrinha meio torta, pintado em guache com manchas e pinceladas. O mais orgânico dos três.</p><div class="tags"><span>pintura</span><span>orgânico</span><span>mais calmo</span></div></div></article>
+  </div>
+
+  <h2>Formatos de pegada</h2>
+  <div class="controls"><button class="pri" id="walk">Andar uma etapa</button><button id="reset">Voltar ao início</button><span>Lot na trilha:</span><span class="seg" id="wseg"><button data-w="1" aria-pressed="true">Rabisco</button><button data-w="2" aria-pressed="false">Papel</button><button data-w="3" aria-pressed="false">Guache</button></span></div>
+  <div class="strip"><div><div class="k">A · Pezinhos do Lot</div><p>As marcas são os próprios pezinhos dele, em pares, como passinhos curtos.</p><div class="refs">Estilo de mascotes de onboarding como Duolingo.</div></div><div class="trail" data-kind="feet"><svg viewBox="0 0 728 110"></svg></div></div>
+  <div class="strip"><div><div class="k">B · Pegada com dedinhos</div><p>Pegada clássica com sola e dedos, alternando esquerdo e direito ao longo do caminho.</p><div class="refs">Ilustrações de "jornada" em sites de produto e apps de passos.</div></div><div class="trail" data-kind="toes"><svg viewBox="0 0 728 110"></svg></div></div>
+  <div class="strip"><div><div class="k">C · Rastro de brilhos</div><p>No lugar de pés, o Lot deixa estrelinhas e brilhos que piscam.</p><div class="refs">Microinterações de conquista, como em Arc, Notion e Duolingo.</div></div><div class="trail" data-kind="sparkle"><svg viewBox="0 0 728 110"></svg></div></div>
+</div>
+
+<script>
+(function(){
+  /* ---------- three Lot styles (return inline SVG markup so hover CSS reaches inside) ---------- */
+  var HEART = '<path class="heart" d="M60 4c-3-5-11-3-9 3 1 4 9 8 9 8s8-4 9-8c2-6-6-8-9-3z" fill="var(--pink)" transform="translate(28,-10)"/>';
+  function faceInk(){ return '<g class="calm"><circle cx="47" cy="66" r="5" fill="var(--inkline)"/><circle cx="72" cy="64" r="5" fill="var(--inkline)"/></g>'
+      + '<g class="happy"><path d="M41 67q6-7 12 0M66 65q6-7 12 0" stroke="var(--inkline)" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>'
+      + '<path d="M54 80q5 5 11 0" stroke="var(--inkline)" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="36" cy="78" rx="6" ry="3.6" fill="var(--pink)" opacity=".6"/><ellipse cx="84" cy="76" rx="6" ry="3.6" fill="var(--pink)" opacity=".6"/>'; }
+  /* 1 · Rabisco: off-register flat color + wobbly ink outline */
+  function lotInk(c){
+    var body = "M58 24C84 22 104 40 103 68C102 96 84 113 58 112C33 111 16 95 17 68C18 41 33 26 58 24Z";
+    return '<g class="bod">'
+      + '<g class="sprout" filter="url(#wobble)"><path d="M59 25C58 17 60 12 64 7" stroke="var(--inkline)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 9C70 2 80 3 82 6C78 12 70 13 64 9Z" fill="var(--leaf)" stroke="var(--inkline)" stroke-width="2.4"/></g>'
+      + '<path d="'+body+'" fill="'+c+'" transform="translate(4,4)"/>'
+      + '<g filter="url(#wobble)"><path d="'+body+'" fill="none" stroke="var(--inkline)" stroke-width="3.4" stroke-linejoin="round"/>'
+      + '<path d="M18 74C10 76 8 84 12 90" stroke="var(--inkline)" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M102 72C110 72 114 80 110 88" stroke="var(--inkline)" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M40 112v8M76 112v8" stroke="var(--inkline)" stroke-width="3.4" stroke-linecap="round"/>'
+      + '<path d="M30 46C33 38 40 33 48 32" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>' + faceInk() + '</g></g>' + HEART;
+  }
+  /* 2 · Paper cut-out: faceted body, drop shadow, grain, stitch line */
+  function lotPaper(c){
+    var body = "M30 30L58 21L88 27L104 52L101 88L84 110L50 113L22 100L15 66Z";
+    return '<g class="bod">'
+      + '<g class="sprout"><path d="M58 22L60 8" stroke="#3d7f57" stroke-width="3"/><path d="M60 10L74 2L80 8L68 14Z" fill="var(--leaf)"/><path d="M59 12L48 6L44 12L54 16Z" fill="#6cc493"/></g>'
+      + '<path d="'+body+'" fill="#000" opacity=".18" transform="translate(4,5)"/>'
+      + '<g filter="url(#grain)"><path d="'+body+'" fill="'+c+'"/>'
+      + '<path d="M36 36L58 29L82 34L95 54L93 86L80 102L52 105L30 95L24 67Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4" opacity=".55"/>'
+      + '<path d="M10 70L18 66L22 84L12 88Z" fill="'+c+'"/><path d="M104 64L112 68L108 86L100 84Z" fill="'+c+'"/>'
+      + '<path d="M38 112L48 112L47 121L36 121Z" fill="'+c+'"/><path d="M68 112L78 111L80 120L69 121Z" fill="'+c+'"/></g>'
+      + '<g class="calm"><circle cx="46" cy="64" r="8" fill="#fff"/><circle cx="73" cy="62" r="8" fill="#fff"/><circle cx="47" cy="65" r="3.6" fill="#1d1a18"/><circle cx="74" cy="63" r="3.6" fill="#1d1a18"/></g>'
+      + '<g class="happy"><path d="M39 65L46 59L53 65M66 63L73 57L80 63" stroke="#1d1a18" stroke-width="3" fill="none" stroke-linejoin="round"/></g>'
+      + '<path d="M53 80L59 84L66 80" stroke="#1d1a18" stroke-width="2.8" fill="none" stroke-linejoin="round"/>'
+      + '<path d="M30 76L40 76L38 80L31 80Z" fill="var(--pink)" opacity=".7"/><path d="M80 74L90 74L89 78L81 78Z" fill="var(--pink)" opacity=".7"/>'
+      + '</g>' + HEART;
+  }
+  /* 3 · Gouache pebble: lopsided bean, painted texture, brush highlight */
+  function lotGouache(c){
+    var body = "M52 26C76 18 102 34 104 62C106 92 90 114 62 113C36 112 14 100 16 72C18 48 30 33 52 26Z";
+    return '<g class="bod">'
+      + '<g class="sprout"><path d="M58 24C56 17 58 11 62 6" stroke="#3d7f57" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M62 8C68 1 79 2 82 6C77 13 68 14 62 8Z" fill="var(--leaf)" filter="url(#gouache)"/></g>'
+      + '<ellipse cx="44" cy="114" rx="11" ry="6" fill="'+c+'" filter="url(#gouache)"/><ellipse cx="74" cy="114" rx="10" ry="6" fill="'+c+'" filter="url(#gouache)"/>'
+      + '<path d="M18 76C9 80 8 90 14 94C20 92 22 84 20 76Z" fill="'+c+'" filter="url(#gouache)"/><path d="M102 70C112 72 114 82 108 88C102 86 100 78 102 70Z" fill="'+c+'" filter="url(#gouache)"/>'
+      + '<path d="'+body+'" fill="'+c+'" filter="url(#gouache)"/>'
+      + '<path d="M30 52C34 40 44 33 56 31" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35" filter="url(#gouache)"/>'
+      + '<path d="M70 104C82 102 92 94 97 82" stroke="#000" stroke-width="6" fill="none" stroke-linecap="round" opacity=".08"/>'
+      + '<g class="calm"><ellipse cx="47" cy="66" rx="5" ry="6.5" fill="#2b2622"/><ellipse cx="73" cy="64" rx="5" ry="6.5" fill="#2b2622"/><circle cx="48.6" cy="63.6" r="1.8" fill="#fff"/><circle cx="74.6" cy="61.6" r="1.8" fill="#fff"/></g>'
+      + '<g class="happy"><path d="M41 67q6-7 12 0M67 65q6-7 12 0" stroke="#2b2622" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>'
+      + '<path d="M55 80q5 4 10 0" stroke="#2b2622" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="36" cy="78" rx="7" ry="4" fill="var(--pink)" opacity=".5" filter="url(#gouache)"/><ellipse cx="85" cy="76" rx="7" ry="4" fill="var(--pink)" opacity=".5" filter="url(#gouache)"/>'
+      + '</g>' + HEART;
+  }
+  var STYLES = { 1: lotInk, 2: lotPaper, 3: lotGouache };
+  var HOVER = {
+    1:{a:"Oii! Vamos?", b:"Eu sou o Lot!", c:"Estudos comigo!", d:"Lazer na área!"},
+    2:{a:"Psiu, quer um gêmeo?", b:"Prazer, Lot!", c:"Nerd de papel!", d:"Bora brincar?"},
+    3:{a:"Eba, mais amigos!", b:"Oi, eu sou o Lot", c:"Shhh, estudando", d:"Partiu descansar"}};
+
+  function scene(id, k){
+    var f = STYLES[k], s = document.getElementById(id);
+    s.innerHTML = '<ellipse cx="150" cy="212" rx="130" ry="8" fill="var(--ink)" opacity=".08"/>'
+      + '<g class="agent" data-h="c" transform="translate(6,104) scale(.78)"><g class="idle" style="animation-delay:.5s">' + f("var(--purple)") + '</g></g>'
+      + '<g class="agent" data-h="d" transform="translate(200,104) scale(.78)"><g class="idle" style="animation-delay:1.1s">' + f("var(--green)") + '</g></g>'
+      + '<g class="agent" data-h="b" transform="translate(84,40) scale(1.12)"><g class="idle">' + f("var(--blue)") + '</g></g>';
+    var bub = s.parentNode.querySelector(".bubble");
+    s.querySelectorAll(".agent").forEach(function(a){
+      a.addEventListener("mouseenter", function(){ bub.textContent = HOVER[k][a.dataset.h]; });
+      a.addEventListener("mouseleave", function(){ bub.textContent = HOVER[k].a; });
+      a.addEventListener("click", function(){ a.classList.add("poke"); setTimeout(function(){ a.classList.remove("poke"); }, 700); });
+    });
+  }
+  scene("s1", 1); scene("s2", 2); scene("s3", 3);
+
+  /* ---------- three footprint trails ---------- */
+  var D = "M40 70 C130 30, 200 96, 270 64 S400 30, 470 62 S600 98, 688 62";
+  var LABELS = ["Olá","Escolher app","Personalizar","Atalho"];
+  var walkerStyle = 1, step = 0;
+  function printShape(kind, i){
+    if (kind === "feet")    return '<g><ellipse cx="-4" cy="-3" rx="4.2" ry="2.8"/><ellipse cx="5" cy="3" rx="4.2" ry="2.8"/></g>';
+    if (kind === "toes"){ var side = i % 2 ? 1 : -1;
+      return '<g transform="translate(0,'+(side*5)+')"><ellipse cx="0" cy="0" rx="6" ry="3.6"/><circle cx="7.5" cy="-2.6" r="1.6"/><circle cx="8.6" cy="0" r="1.5"/><circle cx="8" cy="2.6" r="1.4"/><circle cx="6.4" cy="4.6" r="1.2"/></g>'; }
+    var r = i % 3 === 0 ? 6 : i % 3 === 1 ? 4 : 3;
+    return '<path d="M0 '+(-r)+' Q'+(r*.22)+' '+(-r*.22)+' '+r+' 0 Q'+(r*.22)+' '+(r*.22)+' 0 '+r+' Q'+(-r*.22)+' '+(r*.22)+' '+(-r)+' 0 Q'+(-r*.22)+' '+(-r*.22)+' 0 '+(-r)+'Z" transform="translate(0,'+(i%2?-7:6)+')"/>';
+  }
+  var trails = [];
+  document.querySelectorAll(".trail").forEach(function(t){
+    var svg = t.querySelector("svg"), kind = t.dataset.kind;
+    svg.innerHTML = '<path class="path" d="'+D+'"/>';
+    var path = svg.querySelector(".path"), L = path.getTotalLength();
+    var stopsAt = [0, .335, .64, 1].map(function(f){ return f * L; });
+    var g = "", N = 26;
+    for (var i = 1; i < N; i++){
+      var at = i / N * L, p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(L, at + 1));
+      var ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+      if (stopsAt.some(function(s){ return Math.abs(s - at) < 18; })) continue;
+      g += '<g class="print" data-at="'+at.toFixed(1)+'" transform="translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+ang.toFixed(1)+')">' + printShape(kind, i) + '</g>';
+    }
+    stopsAt.forEach(function(at, i){ var p = path.getPointAtLength(at);
+      g += '<ellipse class="stop" data-i="'+i+'" cx="'+p.x+'" cy="'+(p.y+4)+'" rx="18" ry="7"/><text class="lbl" data-i="'+i+'" x="'+p.x+'" y="'+(p.y+28)+'">'+LABELS[i]+'</text>'; });
+    g += '<g class="walkerWrap"><g class="w" transform="translate(-24,-50) scale(.4)"></g></g>';
+    svg.insertAdjacentHTML("beforeend", g);
+    trails.push({ svg: svg, path: path, L: L, stops: stopsAt, pos: 0, wrap: svg.querySelector(".walkerWrap"), w: svg.querySelector(".w") });
+  });
+  function drawWalkers(){ trails.forEach(function(tr){ tr.w.innerHTML = STYLES[walkerStyle]("var(--blue)"); }); }
+  function place(tr, at){
+    var p = tr.path.getPointAtLength(at);
+    tr.wrap.setAttribute("transform", "translate(" + p.x.toFixed(1) + "," + p.y.toFixed(1) + ")");
+    tr.svg.querySelectorAll(".print").forEach(function(pr){ pr.classList.toggle("on", +pr.dataset.at < at - 6); });
+    tr.svg.querySelectorAll(".stop,.lbl").forEach(function(el){ el.classList.toggle("done", tr.stops[+el.dataset.i] <= at + .5); });
+  }
+  function walkTo(n){
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    trails.forEach(function(tr){
+      var from = tr.pos, to = tr.stops[n], t0 = performance.now(), dur = reduce ? 0 : 1400;
+      function frame(now){
+        var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+        var at = from + (to - from) * e; place(tr, at);
+        tr.wrap.firstChild.setAttribute("transform", "translate(-24," + (-50 - Math.abs(Math.sin(k * Math.PI * 6)) * 5 * (1 - k)) + ") scale(.4)");
+        if (k < 1) requestAnimationFrame(frame); else tr.pos = to;
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  drawWalkers(); trails.forEach(function(tr){ place(tr, 0); });
+  document.getElementById("walk").addEventListener("click", function(){ step = (step + 1) % 4; if (step === 0) { trails.forEach(function(tr){ tr.pos = 0; place(tr, 0); }); } else walkTo(step); });
+  document.getElementById("reset").addEventListener("click", function(){ step = 0; trails.forEach(function(tr){ tr.pos = 0; place(tr, 0); }); });
+  document.querySelectorAll("#wseg button").forEach(function(b){ b.addEventListener("click", function(){
+    walkerStyle = +b.dataset.w; drawWalkers();
+    document.querySelectorAll("#wseg button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); }); });
+  document.querySelectorAll("#tseg button").forEach(function(b){ b.addEventListener("click", function(){
+    if (b.dataset.t) document.documentElement.setAttribute("data-theme", b.dataset.t); else document.documentElement.removeAttribute("data-theme");
+    document.querySelectorAll("#tseg button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); }); });
+  var m = (location.hash || "").match(/[0-9]/); if (m) { step = +m[0]; trails.forEach(function(tr){ tr.pos = tr.stops[step]; place(tr, tr.pos); }); }
+})();
+</script>

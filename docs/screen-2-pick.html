@@ -1,0 +1,301 @@
+<title>Pick an App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: same 800px app window as Hello. Left: paper stage with the thinking agent + speech bubble. Right: question + app cards (radio group) + continue. Footer: footprint trail, agent at step 2. */
+:root{
+  --desk:#d6d9df; --win:#fbfaf7; --paper:#fffdf8; --line:#e4dfd5; --ink:#1f1c19; --muted:#6c665e; --soft:#f1ede6; --card:#ffffff;
+  --accent:#3a6ff0; --on-accent:#fff; --trail:#cfc6b8; --print:#3a6ff0; --pen:#1f1c19; --ok:#1f9d55;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --hand:"Caveat","Segoe Print",cursive;
+  --t-fast:160ms; --t-base:320ms; --t-slow:560ms;
+  --e-out:cubic-bezier(.22,1,.36,1); --e-spring:cubic-bezier(.34,1.56,.64,1); --e-bounce:cubic-bezier(.3,1.8,.5,1);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#0c0d10; --win:#1d1c1a; --paper:#262420; --line:#36322c; --ink:#f3efe9; --muted:#a69e93; --soft:#2c2925; --card:#24221f;
+  --accent:#7aa2ff; --on-accent:#0c1220; --trail:#4d473f; --print:#7aa2ff; --pen:#f3efe9; --ok:#4cc985; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#0c0d10; --win:#1d1c1a; --paper:#262420; --line:#36322c; --ink:#f3efe9; --muted:#a69e93; --soft:#2c2925; --card:#24221f;
+  --accent:#7aa2ff; --on-accent:#0c1220; --trail:#4d473f; --print:#7aa2ff; --pen:#f3efe9; --ok:#4cc985; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font:14px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.review{max-width:800px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--win);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{border:none;background:transparent;color:var(--muted);padding:3px 9px;border-radius:6px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+
+.win{max-width:800px;margin:0 auto;background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)}
+.tb{display:flex;align-items:center;gap:8px;height:38px;padding-left:12px;font-size:12px;color:var(--muted)}
+.tb img{width:18px;height:18px}
+.tb .ctl{display:flex}.tb .ctl i{width:44px;height:38px;display:grid;place-items:center;font-style:normal}
+.lang{margin-left:auto;display:flex;align-items:center;gap:6px;height:26px;padding:0 3px 0 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.lang svg{width:13px;height:13px;color:var(--muted)}
+.lang [role=radio]{border:none;background:transparent;color:var(--muted);font:600 11px/1 var(--body);height:20px;min-width:30px;padding:0 8px;border-radius:999px}
+.lang [role=radio][aria-checked="true"]{background:var(--win);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+.screen{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);min-height:420px}
+@media (max-width:720px){.screen{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--paper);position:relative;display:grid;place-items:end center;overflow:hidden;min-height:300px;padding-bottom:14px;
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1.2px);background-size:18px 18px}
+.stage img{width:78%;max-width:250px;height:auto;display:block;animation:idle 3.4s ease-in-out infinite;transition:transform var(--t-slow) var(--e-spring)}
+.stage img.nod{animation:nod .6s var(--e-bounce)}
+.bubble{position:absolute;top:22px;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--win);color:var(--ink);border:2px solid var(--pen);border-radius:16px 16px 16px 4px;padding:2px 14px 5px;font:700 21px/1.15 var(--hand);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.bubble span{display:inline-block;transition:filter var(--t-base) var(--e-out),opacity var(--t-base) var(--e-out),transform var(--t-base) var(--e-out)}
+.bubble span.out{filter:blur(6px);opacity:0;transform:scale(.94)}
+
+.copy{padding:34px 30px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.copy h1{font:800 30px/1.05 var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.copy .lead{margin:0;color:var(--muted);font-size:14.5px;max-width:42ch}
+.apps{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.app{position:relative;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;
+  transition:transform var(--t-base) var(--e-spring),border-color var(--t-fast),box-shadow var(--t-fast) var(--e-out);animation:cardIn .5s var(--e-spring) both}
+.app:nth-child(2){animation-delay:.06s}.app:nth-child(3){animation-delay:.12s}.app:nth-child(4){animation-delay:.18s}.app:nth-child(5){animation-delay:.24s}
+.app:hover:not(.off){transform:translateY(-2px);border-color:color-mix(in srgb,var(--pen) 45%,var(--line))}
+.app[aria-checked="true"]{border-color:var(--pen);box-shadow:3px 3px 0 var(--pen);transform:translate(-1px,-1px)}
+.app[aria-checked="true"].pop{animation:pick .45s var(--e-bounce)}
+.app .ico{grid-row:span 2;width:40px;height:40px;border-radius:11px;display:grid;place-items:center}
+.app .ico svg{width:24px;height:24px}
+.app b{font:700 15px var(--display);display:flex;align-items:center;gap:6px;min-width:0}
+.app small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .tag{font:600 10.5px var(--body);border-radius:999px;padding:1px 7px}
+.app .found{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.app .clones{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.app .check{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:2px solid var(--pen);display:grid;place-items:center;transform:scale(0);transition:transform var(--t-base) var(--e-bounce)}
+.app[aria-checked="true"] .check{transform:scale(1)}
+.app .meta{grid-row:span 2;display:flex;align-items:center;gap:8px}
+.app .ico{background:#f5f3ef;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.app .ico img{width:34px;height:34px;object-fit:contain;display:block}
+.moreList[hidden]{display:none}
+.moreBox{border:2px dashed var(--line);border-radius:14px;padding:2px}
+.moreBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:none;background:none;padding:8px 10px;font-weight:600;font-size:13px;color:var(--ink);border-radius:10px}
+.moreBtn svg{transition:transform var(--t-base) var(--e-spring)}
+.moreBtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.moreList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px 8px 10px}
+@media (max-width:460px){.moreList{grid-template-columns:minmax(0,1fr)}}
+.moreList:not([hidden]) .mx{animation:cardIn .4s var(--e-spring) both}
+.mg{grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.mx{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;gap:0 8px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;transition:transform var(--t-fast) var(--e-out),border-color var(--t-fast)}
+.mx:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--pen) 40%,var(--line))}
+.mx i{grid-row:span 2;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 11px var(--body);font-style:normal}
+.mx span{min-width:0;display:flex;flex-direction:column}
+.mx b{font-size:12.5px;line-height:1.2}
+.mx small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx em{grid-column:2;font-style:normal;font-size:10.5px;font-weight:600;justify-self:start;border-radius:999px;padding:0 6px;margin-top:2px}
+.mx em.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.mx em.soon{color:var(--muted);background:var(--soft)}
+.missing{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:14px;padding:8px 12px;font-size:12.5px;color:var(--muted)}
+.missing .chip{display:inline-flex;align-items:center;gap:6px;opacity:.75}
+.missing .chip i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center}
+.missing .chip svg{width:13px;height:13px}
+.missing a{color:var(--accent);text-underline-offset:2px}
+.more{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.more button{border:none;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:12px}
+.actions{margin-top:auto;display:flex;gap:10px;align-items:center}
+.back{border:2px solid var(--line);background:transparent;border-radius:12px;padding:11px 14px;font-weight:600;color:var(--muted)}
+.cta{flex:1;font:600 15px var(--body);background:var(--accent);color:var(--on-accent);border:2px solid var(--pen);border-radius:12px;padding:11px 16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:3px 3px 0 var(--pen);transition:transform var(--t-fast) var(--e-out),box-shadow var(--t-fast) var(--e-out)}
+.cta:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--pen)}
+.cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pen)}
+.cta span{transition:filter var(--t-base),opacity var(--t-base)}
+
+.trail{border-top:1px solid var(--line);padding:4px 22px 8px;background:var(--win)}
+.trail svg{width:100%;height:auto;aspect-ratio:756/118;display:block;overflow:visible}
+.trail .path{fill:none;stroke:var(--trail);stroke-width:2.5;stroke-dasharray:1 8;stroke-linecap:round}
+.trail .stop{fill:var(--win);stroke:var(--trail);stroke-width:2}
+.trail .stop.done{stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 14%,var(--win))}
+.trail .lbl{font:700 15px var(--hand);fill:var(--muted);text-anchor:middle}
+.trail .lbl.done{fill:var(--accent)}
+.trail .lbl.now{fill:var(--ink)}
+.trail .print{fill:var(--print);opacity:0;transform-box:fill-box;transform-origin:center}
+.trail .print.on{animation:printIn var(--t-base) var(--e-bounce) forwards}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--win);padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity var(--t-base),transform var(--t-base) var(--e-spring)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.notes{max-width:800px;margin:16px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:13px;color:var(--muted)}
+.notes div{background:var(--win);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.notes strong{display:block;color:var(--ink);margin-bottom:2px}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes nod{0%{transform:rotate(0)}35%{transform:rotate(-5deg) translateY(2px)}100%{transform:rotate(0)}}
+@keyframes cardIn{from{transform:translateY(12px) scale(.96)}to{transform:none}}
+@keyframes pick{0%{transform:scale(1)}40%{transform:scale(.96)}100%{transform:translate(-1px,-1px) scale(1)}}
+@keyframes printIn{from{opacity:0;transform:scale(.3)}to{opacity:.7;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-claude" viewBox="0 0 24 24"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g></symbol>
+  <symbol id="g-gpt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="#fff"/></symbol>
+  <symbol id="g-cursor" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="#fff" stroke-width="1.6"/></symbol>
+  <symbol id="g-vscode" viewBox="0 0 24 24"><path d="M17 3l-9 9 9 9zM8 12l-4-3v6z" fill="#fff"/></symbol>
+  <symbol id="g-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="g-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="review"><span>Tema</span><span class="seg" id="tseg"><button data-t="" aria-pressed="true">Sistema</button><button data-t="light" aria-pressed="false">Claro</button><button data-t="dark" aria-pressed="false">Escuro</button></span>
+  <span>Escolha um app (clique ou setas do teclado). O agente comenta a escolha.</span></div>
+
+<div class="win">
+  <div class="tb"><img src="img/spy-icon.png" alt="">Lots of Agents
+    <div class="lang" role="radiogroup" aria-label="Language / Idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></svg>
+      <button role="radio" aria-checked="true" data-l="en">EN</button><button role="radio" aria-checked="false" data-l="pt">PT</button></div>
+    <div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+
+  <div class="screen">
+    <div class="stage">
+      <span class="bubble"><span id="say">Let's see what you've got.</span></span>
+      <img id="agent" src="img/spy-think.png" alt="The agent thinking, looking at an app window">
+    </div>
+    <div class="copy">
+      <h1 data-i="title">Which app should we clone?</h1>
+      <p class="lead" data-i="lead">We looked for supported apps on this PC. Pick one to start. You can clone the others later.</p>
+      <div class="apps" role="radiogroup" aria-label="Apps found" id="apps"></div>
+      <div class="moreBox">
+        <button class="moreBtn" id="moreBtn" aria-expanded="false" aria-controls="moreList">More agents you can clone <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="moreList" id="moreList" hidden></div>
+      </div>
+      <div class="more"><span data-i="missing">Missing an app?</span><button id="rescan" data-i="rescan">Scan again</button></div>
+      <div class="actions"><button class="back" id="back" data-i="back">Back</button><button class="cta" id="cta"><span id="ctaText">Continue with Claude</span><span aria-hidden="true">→</span></button></div>
+    </div>
+  </div>
+  <div class="trail"><svg viewBox="0 0 756 118" id="trail" aria-label="Onboarding steps"></svg></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="notes">
+  <div><strong>Cartões</strong>Mostram só o que foi achado no PC: versão, tipo de instalação e quantos clones já existem. Os não instalados ficam tracejados com "Baixar".</div>
+  <div><strong>Escolha</strong>Funciona como botão de opção: clique, Tab e setas. O cartão escolhido ganha borda de caneta, um check e um pulinho.</div>
+  <div><strong>Agente</strong>Ele pensa ao lado e comenta a escolha no balão. A trilha começa na etapa 2, com o agente chegando de "Olá".</div>
+</div>
+
+<script>
+(function(){
+  /* Found apps use the official icon extracted from each installed .exe (what the real app does). */
+  var APPS = [
+    { id:"claude",  name:"Claude",   logo:"img/logos/claude.png",  ver:"6.28", kind:{en:"Microsoft Store",pt:"Microsoft Store"}, clones:3, found:true,
+      say:{en:"Claude? Solid choice.",pt:"Claude? Boa escolha."} },
+    { id:"chatgpt", name:"ChatGPT",  logo:"img/logos/chatgpt.png", ver:"26.11", kind:{en:"Microsoft Store · beta",pt:"Microsoft Store · beta"}, clones:0, found:true,
+      say:{en:"ChatGPT. Still in beta, but works.",pt:"ChatGPT. Ainda em beta, mas funciona."} },
+    { id:"cursor",  name:"Cursor",   logo:"img/logos/cursor.png",  ver:"3.29", kind:{en:"Installed for you",pt:"Instalado para você"}, clones:0, found:true,
+      say:{en:"Cursor. Two workspaces, zero logouts.",pt:"Cursor. Dois espaços, zero logouts."} }
+  ];
+  /* Not installed: monogram tiles (their real logo shows up once installed). status: ok = works today, soon = planned. */
+  var MORE = [
+    { group:"code", name:"VS Code",        maker:"Microsoft · GitHub Copilot", c:"#1f6fc5", m:"VS", status:"ok",   url:"https://code.visualstudio.com" },
+    { group:"code", name:"Devin Desktop",  maker:"Cognition · ex-Windsurf",    c:"#0b8a7a", m:"De", status:"ok",   url:"https://windsurf.com" },
+    { group:"code", name:"Kiro",           maker:"AWS",                        c:"#7b3fe4", m:"Ki", status:"soon", url:"https://kiro.dev" },
+    { group:"code", name:"Antigravity",    maker:"Google",                     c:"#1a73e8", m:"Ag", status:"soon", url:"https://antigravity.google" },
+    { group:"code", name:"Trae",           maker:"ByteDance",                  c:"#e5484d", m:"Tr", status:"soon", url:"https://www.trae.ai" },
+    { group:"chat", name:"Perplexity",     maker:"Perplexity",                 c:"#20808d", m:"Px", status:"soon", url:"https://www.perplexity.ai" },
+    { group:"chat", name:"Gemini",         maker:"Google",                     c:"#4f6bed", m:"Ge", status:"soon", url:"https://gemini.google.com" }
+  ];
+  var T = {
+    en:{ title:"Which app should we clone?", lead:"We looked for supported apps on this PC. Pick one to start. You can clone the others later.",
+      found:"Found", clones:function(n){ return n + (n === 1 ? " clone" : " clones"); }, notInstalled:"Not installed", get:"Get it ↗",
+      missing:"Missing an app?", rescan:"Scan again", back:"Back", cta:function(n){ return "Continue with " + n; },
+      hi:"Let's see what you've got.", scanning:"Scanning…", scanned:"Same 3 apps. All good.", next:"Next: make it yours",
+      more:function(n){ return "More agents you can clone (" + n + ")"; }, groups:{code:"Code editors",chat:"Assistants"}, status:{ok:"Works · Get ↗",soon:"Coming soon"},
+      steps:["Hello","Pick an app","Make it yours","Shortcut"] },
+    pt:{ title:"Qual app vamos clonar?", lead:"Procuramos apps compatíveis neste PC. Escolha um para começar. Dá para clonar os outros depois.",
+      found:"Encontrado", clones:function(n){ return n + (n === 1 ? " clone" : " clones"); }, notInstalled:"Não instalado", get:"Baixar ↗",
+      missing:"Falta algum app?", rescan:"Procurar de novo", back:"Voltar", cta:function(n){ return "Continuar com " + n; },
+      hi:"Vamos ver o que você tem.", scanning:"Procurando…", scanned:"Os mesmos 3 apps. Tudo certo.", next:"Próximo: personalizar",
+      more:function(n){ return "Mais agentes que dá para clonar (" + n + ")"; }, groups:{code:"Editores de código",chat:"Assistentes"}, status:{ok:"Compatível · Baixar ↗",soon:"Em breve"},
+      steps:["Olá","Escolher app","Personalizar","Atalho"] }
+  };
+  var lang = (navigator.language||"en").toLowerCase().indexOf("pt") === 0 ? "pt" : "en", picked = "claude";
+  var $ = function(id){ return document.getElementById(id); };
+  function swapText(el, txt){ if (el.textContent === txt) return; el.classList.add("out"); setTimeout(function(){ el.textContent = txt; el.classList.remove("out"); }, 170); }
+
+  function renderApps(){
+    var L = T[lang], h = "";
+    APPS.forEach(function(a){
+      h += '<button class="app" role="radio" data-id="'+a.id+'" aria-checked="'+(a.id===picked)+'" tabindex="'+(a.id===picked?0:-1)+'">'
+        + '<span class="ico"><img src="'+a.logo+'" alt=""></span>'
+        + '<b>'+a.name+'</b>'
+        + '<span class="meta">'+(a.clones ? '<span class="tag clones">'+L.clones(a.clones)+'</span>' : '')+'<span class="tag found">'+L.found+'</span></span>'
+        + '<small>'+a.kind[lang]+' · v'+a.ver+'</small>'
+        + '<span class="check" aria-hidden="true"><svg width="14" height="14"><use href="#g-check"/></svg></span></button>';
+    });
+    $("apps").innerHTML = h;
+    var m = "";
+    ["code","chat"].forEach(function(grp){
+      m += '<div class="mg">'+L.groups[grp]+'</div>';
+      MORE.filter(function(x){ return x.group === grp; }).forEach(function(x){
+        m += '<a class="mx" href="'+x.url+'" target="_blank" rel="noopener"><i style="background:'+x.c+'">'+x.m+'</i><span><b>'+x.name+'</b><small>'+x.maker+'</small></span>'
+          + '<em class="'+x.status+'">'+L.status[x.status]+'</em></a>';
+      });
+    });
+    $("moreList").innerHTML = m;
+    $("moreBtn").firstChild.textContent = L.more(MORE.length) + " ";
+    $("apps").querySelectorAll(".app[role=radio]").forEach(function(b){
+      b.addEventListener("click", function(){ pick(b.dataset.id, true); });
+      b.addEventListener("keydown", function(e){
+        var list = APPS.filter(function(a){ return a.found; }).map(function(a){ return a.id; }), i = list.indexOf(picked);
+        if (e.key === "ArrowRight" || e.key === "ArrowDown"){ e.preventDefault(); pick(list[(i+1) % list.length], true, true); }
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp"){ e.preventDefault(); pick(list[(i-1+list.length) % list.length], true, true); }
+      });
+    });
+  }
+  function pick(id, react, focus){
+    picked = id;
+    var a = APPS.filter(function(x){ return x.id === id; })[0];
+    $("apps").querySelectorAll(".app[role=radio]").forEach(function(b){
+      var on = b.dataset.id === id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+      if (on && react){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); if (focus) b.focus(); }
+    });
+    $("ctaText").textContent = T[lang].cta(a.name);
+    if (react){ swapText($("say"), a.say[lang]); var ag = $("agent"); ag.classList.remove("nod"); void ag.offsetWidth; ag.classList.add("nod"); }
+  }
+  function render(){
+    var L = T[lang];
+    document.querySelectorAll("[data-i]").forEach(function(el){ if (typeof L[el.dataset.i] === "string") el.textContent = L[el.dataset.i]; });
+    renderApps(); pick(picked, false);
+    labels.forEach(function(t,i){ t.textContent = L.steps[i]; });
+  }
+
+  /* trail (same as Hello), agent arrives at step 2 */
+  var svg = $("trail"), D = "M44 70 C134 30, 206 98, 278 66 S408 32, 480 62 S612 98, 712 62";
+  svg.innerHTML = '<path class="path" d="'+D+'"/>';
+  var path = svg.querySelector(".path"), PL = path.getTotalLength(), g = "";
+  function lengthAt(x, y){ var best = 0, bd = Infinity; for (var s = 0; s <= PL; s += 1){ var p = path.getPointAtLength(s), d = (p.x-x)*(p.x-x)+(p.y-y)*(p.y-y); if (d < bd){ bd = d; best = s; } } return best; }
+  var stops = [[44,70],[278,66],[480,62],[712,62]].map(function(n){ return lengthAt(n[0], n[1]); });
+  for (var i = 1; i < 28; i++){
+    var at = i/28*PL; if (stops.some(function(s){ return Math.abs(s-at) < 20; })) continue;
+    var p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(PL, at+1)), ang = Math.atan2(q.y-p.y, q.x-p.x)*180/Math.PI;
+    g += '<g transform="translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+ang.toFixed(1)+')"><g class="print" data-at="'+at.toFixed(1)+'"><ellipse cx="-4" cy="-3" rx="4.4" ry="2.9"/><ellipse cx="5" cy="3" rx="4.4" ry="2.9"/></g></g>';
+  }
+  stops.forEach(function(at,i){ var p = path.getPointAtLength(at);
+    g += '<ellipse class="stop'+(i <= 1 ? ' done' : '')+'" cx="'+p.x+'" cy="'+(p.y+4)+'" rx="19" ry="7.5"/><text class="lbl'+(i === 0 ? ' done' : i === 1 ? ' now' : '')+'" x="'+p.x+'" y="'+(p.y+32)+'"></text>'; });
+  g += '<g id="wk"><image id="wkImg" href="img/spy-walk.png" x="-24" y="-76" width="48" height="72"/></g>';
+  svg.insertAdjacentHTML("beforeend", g);
+  var labels = Array.prototype.slice.call(svg.querySelectorAll(".lbl")), prints = Array.prototype.slice.call(svg.querySelectorAll(".print"));
+  var wk = $("wk"), wkImg = $("wkImg");
+  function place(at){ var p = path.getPointAtLength(at); wk.setAttribute("transform","translate("+p.x.toFixed(1)+","+p.y.toFixed(1)+")");
+    prints.forEach(function(pr){ var on = +pr.dataset.at < at - 8; if (pr.classList.contains("on") !== on) pr.classList.toggle("on", on); }); }
+  function walk(from, to){
+    var t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100;
+    (function frame(now){ var k = dur ? Math.min(1,(now-t0)/dur) : 1, e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k+2,2)/2;
+      place(from + (to-from)*e); wkImg.setAttribute("y", (-76 - Math.abs(Math.sin(k*Math.PI*6))*5*(1-k)).toFixed(1));
+      if (k < 1) requestAnimationFrame(frame); else wkImg.setAttribute("y","-76"); })(t0);
+  }
+  place(stops[0]); setTimeout(function(){ walk(stops[0], stops[1]); }, 350);
+
+  function toast(t){ var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ el.classList.remove("on"); }, 1800); }
+  $("moreBtn").addEventListener("click", function(){
+    var open = this.getAttribute("aria-expanded") !== "true";
+    this.setAttribute("aria-expanded", String(open)); $("moreList").hidden = !open;
+  });
+  $("cta").addEventListener("click", function(){ toast(T[lang].next); });
+  $("back").addEventListener("click", function(){ toast(T[lang].steps[0]); });
+  $("rescan").addEventListener("click", function(){ swapText($("say"), T[lang].scanning); setTimeout(function(){ swapText($("say"), T[lang].scanned); }, 900); });
+
+  function setLang(l){ lang = l; document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    document.querySelectorAll(".lang [role=radio]").forEach(function(b){ b.setAttribute("aria-checked", String(b.dataset.l === l)); });
+    $("say").textContent = T[l].hi; render(); }
+  document.querySelectorAll(".lang [role=radio]").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.dataset.l); }); });
+  document.querySelectorAll("#tseg button").forEach(function(b){ b.addEventListener("click", function(){
+    if (b.dataset.t) document.documentElement.setAttribute("data-theme", b.dataset.t); else document.documentElement.removeAttribute("data-theme");
+    document.querySelectorAll("#tseg button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); }); });
+  setLang(lang);
+})();
+</script>

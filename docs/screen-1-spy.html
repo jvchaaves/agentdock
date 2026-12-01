@@ -1,0 +1,267 @@
+<title>Spy Onboarding</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: the real 800px app window. Left: paper stage with the spy art (swaps per step). Right: copy + CTA. Footer: footprint trail A with the walking spy. Motion tokens shared (transitions.dev principles). */
+:root{
+  --desk:#d6d9df; --win:#fbfaf7; --paper:#fffdf8; --line:#e4dfd5; --ink:#1f1c19; --muted:#6c665e; --soft:#f1ede6;
+  --accent:#3a6ff0; --on-accent:#fff; --trail:#cfc6b8; --print:#3a6ff0; --pen:#1f1c19;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --hand:"Caveat","Segoe Print",cursive;
+  --t-fast:160ms; --t-base:320ms; --t-slow:560ms;
+  --e-out:cubic-bezier(.22,1,.36,1); --e-spring:cubic-bezier(.34,1.56,.64,1); --e-bounce:cubic-bezier(.3,1.8,.5,1);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#0c0d10; --win:#1d1c1a; --paper:#262420; --line:#36322c; --ink:#f3efe9; --muted:#a69e93; --soft:#2c2925;
+  --accent:#7aa2ff; --on-accent:#0c1220; --trail:#4d473f; --print:#7aa2ff; --pen:#f3efe9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#0c0d10; --win:#1d1c1a; --paper:#262420; --line:#36322c; --ink:#f3efe9; --muted:#a69e93; --soft:#2c2925;
+  --accent:#7aa2ff; --on-accent:#0c1220; --trail:#4d473f; --print:#7aa2ff; --pen:#f3efe9; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font:14px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.review{max-width:800px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--win);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{border:none;background:transparent;color:var(--muted);padding:3px 9px;border-radius:6px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+
+.win{max-width:800px;margin:0 auto;background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)}
+.tb{display:flex;align-items:center;gap:8px;height:38px;padding-left:12px;font-size:12px;color:var(--muted)}
+.tb img{width:18px;height:18px}
+.tb .ctl{display:flex}.tb .ctl i{width:44px;height:38px;display:grid;place-items:center;font-style:normal}
+.lang{margin-left:auto;display:flex;align-items:center;gap:6px;height:26px;padding:0 3px 0 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.lang svg{width:13px;height:13px;color:var(--muted)}
+.lang [role=radio]{border:none;background:transparent;color:var(--muted);font:600 11px/1 var(--body);height:20px;min-width:30px;padding:0 8px;border-radius:999px;transition:background var(--t-fast),color var(--t-fast)}
+.lang [role=radio][aria-checked="true"]{background:var(--win);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+.screen{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);min-height:400px}
+@media (max-width:700px){.screen{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--paper);position:relative;display:grid;place-items:center;overflow:hidden;min-height:320px;
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1.2px);background-size:18px 18px}
+.art{position:relative;width:92%;max-width:400px;display:grid;place-items:center;cursor:pointer}
+.art img{width:100%;height:auto;max-height:290px;object-fit:contain;display:block;
+  transition:filter var(--t-base) var(--e-out),opacity var(--t-base) var(--e-out),transform var(--t-slow) var(--e-spring)}
+.art img.out{filter:blur(8px);opacity:0;transform:scale(.92)}
+.art:hover img:not(.out),.art.poke img:not(.out){transform:translateY(-10px) rotate(-2deg) scale(1.03)}
+.art .idle{animation:idle 3.4s ease-in-out infinite}
+/* stage layers: the crew (step 1) and the single-pose art (steps 2-4) swap with blur + scale */
+.stage > .crew,.stage > .art{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);transition:filter var(--t-base) var(--e-out),opacity var(--t-base) var(--e-out),transform var(--t-slow) var(--e-spring)}
+.stage > .gone{filter:blur(8px);opacity:0;transform:translate(-50%,-50%) scale(.92);pointer-events:none}
+/* crew: three separate agents, each with its own idle and hover motion */
+.crew{display:flex;align-items:flex-end;justify-content:center;width:94%;max-width:430px}
+.agent{border:none;background:none;padding:0;cursor:pointer;position:relative;display:block;animation:popIn .7s var(--e-spring) both}
+.agent img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.agent.side{width:33%;z-index:1;margin-bottom:6px}
+.agent.main{width:42%;z-index:2;margin:0 -5%;animation-delay:.12s}
+.agent[data-who="green"]{animation-delay:.24s}
+.agent .lift,.agent .idle{display:block;transform-origin:50% 100%}
+.agent .lift{transition:transform var(--t-slow) var(--e-spring)}
+.agent[data-who="purple"] .idle{animation:sway 4.4s ease-in-out infinite}
+.agent[data-who="blue"] .idle{animation:idle 3.4s ease-in-out infinite}
+.agent[data-who="green"] .idle{animation:nod 3.9s ease-in-out .6s infinite}
+.agent[data-who="purple"].hot .lift{transform:translate(8px,-10px) rotate(-9deg)}
+.agent[data-who="blue"].hot .lift{transform:translateY(-16px) scale(1.05)}
+.agent[data-who="blue"].hot .idle{animation:hop .55s var(--e-bounce)}
+.agent[data-who="green"].hot .lift{transform:translate(-8px,-10px) rotate(7deg)}
+.agent .glint{position:absolute;left:58%;top:47%;width:22px;height:22px;opacity:0;pointer-events:none;color:#fff;filter:drop-shadow(0 0 3px rgba(255,255,255,.8))}
+.agent.hot .glint{animation:glint .9s ease-out}
+.agent .ping{position:absolute;left:50%;top:-6px;font:700 26px var(--hand);color:var(--accent);opacity:0;transform:translate(-50%,6px);pointer-events:none}
+.agent.hot .ping{animation:ping .7s var(--e-spring) forwards}
+.agent:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+@keyframes popIn{from{transform:translateY(18px) scale(.7)}to{transform:none}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg)}}
+@keyframes nod{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(3px) rotate(1.5deg)}60%{transform:translateY(0) rotate(0)}}
+@keyframes hop{0%{transform:scale(1,1)}30%{transform:scale(1.06,.92)}60%{transform:scale(.96,1.05)}100%{transform:scale(1,1)}}
+@keyframes glint{0%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:1;transform:scale(1.1) rotate(45deg)}100%{opacity:0;transform:scale(.6) rotate(90deg)}}
+@keyframes ping{to{opacity:1;transform:translate(-50%,-6px)}}
+.bubble{position:absolute;top:18px;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--win);color:var(--ink);border:2px solid var(--pen);border-radius:16px 16px 16px 4px;padding:2px 14px 5px;font:700 22px/1.15 var(--hand);white-space:nowrap;z-index:2}
+.bubble span{display:inline-block;transition:filter var(--t-base) var(--e-out),opacity var(--t-base) var(--e-out),transform var(--t-base) var(--e-out)}
+.bubble span.out{filter:blur(6px);opacity:0;transform:scale(.94)}
+.copy{padding:42px 36px 24px;display:flex;flex-direction:column;gap:14px}
+.copy h1{font:800 34px/1.04 var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.copy .lead{margin:0;color:var(--muted);font-size:15px;max-width:35ch}
+.swap{transition:filter var(--t-base) var(--e-out),opacity var(--t-base) var(--e-out),transform var(--t-base) var(--e-out)}
+.swap.out{filter:blur(6px);opacity:0;transform:translateY(6px)}
+.points{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:9px}
+.points li{display:flex;gap:10px;align-items:center;font-size:13.5px}
+.points i{width:24px;height:24px;flex:none;border-radius:8px;border:2px solid var(--pen);display:grid;place-items:center;font:700 15px var(--hand);font-style:normal;transform:rotate(-4deg)}
+.cta{margin-top:auto;font:600 15px var(--body);background:var(--accent);color:var(--on-accent);border:2px solid var(--pen);border-radius:12px;padding:12px 18px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:3px 3px 0 var(--pen);transition:transform var(--t-fast) var(--e-out),box-shadow var(--t-fast) var(--e-out)}
+.cta:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--pen)}
+.cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pen)}
+.assure{margin:-4px 0 0;font-size:12px;color:var(--muted);text-align:center}
+
+.trail{border-top:1px solid var(--line);padding:4px 22px 8px;background:var(--win)}
+.trail svg{width:100%;height:auto;aspect-ratio:756/118;display:block;overflow:visible}
+.trail .path{fill:none;stroke:var(--trail);stroke-width:2.5;stroke-dasharray:1 8;stroke-linecap:round}
+.trail .stop{fill:var(--win);stroke:var(--trail);stroke-width:2;transition:stroke var(--t-base),fill var(--t-base);cursor:pointer}
+.trail .stop.done{stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 14%,var(--win))}
+.trail .lbl{font:700 15px var(--hand);fill:var(--muted);text-anchor:middle;cursor:pointer}
+.trail .lbl.done{fill:var(--accent)}
+.trail .lbl.now{fill:var(--ink)}
+.trail .print{fill:var(--print);opacity:0;transform-box:fill-box;transform-origin:center}
+.trail .print.on{animation:printIn var(--t-base) var(--e-bounce) forwards}
+@keyframes printIn{from{opacity:0;transform:scale(.3)}to{opacity:.7;transform:scale(1)}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.notes{max-width:800px;margin:16px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:13px;color:var(--muted)}
+.notes div{background:var(--win);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.notes strong{display:block;color:var(--ink);margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="review"><span>Tema</span><span class="seg" id="tseg"><button data-t="" aria-pressed="true">Sistema</button><button data-t="light" aria-pressed="false">Claro</button><button data-t="dark" aria-pressed="false">Escuro</button></span>
+  <span>Passe o mouse no espião. Clique no botão ou nas etapas da trilha.</span></div>
+
+<div class="win">
+  <div class="tb"><img src="img/spy-icon.png" alt="">Lots of Agents
+    <div class="lang" role="radiogroup" aria-label="Language / Idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></svg>
+      <button role="radio" aria-checked="true" data-l="en">EN</button><button role="radio" aria-checked="false" data-l="pt">PT</button></div>
+    <div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+
+  <div class="screen">
+    <div class="stage">
+      <span class="bubble"><span id="say">Agent on standby.</span></span>
+      <div class="crew" id="crew" role="group" aria-label="Your agents">
+        <button class="agent side" data-who="purple" aria-label="Purple agent"><span class="lift"><span class="idle"><img src="img/face-purple.png" alt=""></span></span></button>
+        <button class="agent main" data-who="blue" aria-label="Blue agent"><span class="lift"><span class="idle"><img src="img/face-blue.png" alt=""></span></span><span class="ping" aria-hidden="true">!</span></button>
+        <button class="agent side" data-who="green" aria-label="Green agent"><span class="lift"><span class="idle"><img src="img/face-green.png" alt=""></span></span>
+          <svg class="glint" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" fill="currentColor"/></svg></button>
+      </div>
+      <div class="art gone" id="art"><div class="idle"><img id="artImg" src="img/spy-think.png" alt="The agent mascot"></div></div>
+    </div>
+    <div class="copy">
+      <h1 class="swap" id="title">Welcome to Lots of Agents</h1>
+      <p class="lead swap" id="lead">Keep several accounts of your AI apps signed in at once. Each one becomes its own app on your PC.</p>
+      <ul class="points" id="points">
+        <li><i>1</i><span data-i="p1">One Claude install, many accounts: work, personal, a client.</span></li>
+        <li><i>2</i><span data-i="p2">Give every clone its own name, color and look.</span></li>
+        <li><i>3</i><span data-i="p3">Jump between them from anywhere with one shortcut.</span></li>
+      </ul>
+      <button class="cta" id="cta"><span id="ctaText">Create your first clone</span><span aria-hidden="true">→</span></button>
+      <p class="assure" data-i="assure">Takes about a minute. You can change everything later.</p>
+    </div>
+  </div>
+  <div class="trail"><svg viewBox="0 0 756 118" id="trail" aria-label="Onboarding steps"></svg></div>
+</div>
+
+<div class="notes">
+  <div><strong>Arte por etapa</strong>Boas-vindas: o trio. Escolher app: espião pensando. Personalizar: acenando. Atalho: comemorando. A troca usa desfoque + escala.</div>
+  <div><strong>Trilha A</strong>O espião caminha pela trilha e deixa os próprios pezinhos. Dá para voltar clicando nas etapas.</div>
+  <div><strong>Passar o mouse</strong>O espião dá um pulinho inclinado e o balão troca de frase com desfoque.</div>
+</div>
+
+<script>
+(function(){
+  var T = {
+    en:{ steps:["Hello","Pick an app","Make it yours","Shortcut"],
+      title:["Welcome to Lots of Agents","Which app should we clone?","Make the clone yours","One shortcut to switch"],
+      lead:["Keep several accounts of your AI apps signed in at once. Each one becomes its own app on your PC.","We found Claude, ChatGPT and Cursor on this PC. Pick one to start.","Name, color and look. You'll spot it on the taskbar right away.","Press Ctrl + Shift + Space anywhere to jump between your clones."],
+      cta:["Create your first clone","Continue","Continue","Create and open"],
+      hi:["Agent on standby.","Ready when you are.","Two accounts? Easy."], hover:["Need a second account?","Discreet. Efficient. Cloned.","I'll handle the logins."],
+      p1:"One Claude install, many accounts: work, personal, a client.", p2:"Give every clone its own name, color and look.", p3:"Jump between them from anywhere with one shortcut.", assure:"Takes about a minute. You can change everything later." },
+    pt:{ steps:["Olá","Escolher app","Personalizar","Atalho"],
+      title:["Bem-vindo ao Lots of Agents","Qual app vamos clonar?","Deixe o clone com a sua cara","Um atalho para trocar"],
+      lead:["Deixe várias contas dos seus apps de IA conectadas ao mesmo tempo. Cada uma vira um app próprio no seu PC.","Encontramos Claude, ChatGPT e Cursor neste PC. Escolha um para começar.","Nome, cor e visual. Você reconhece ele na barra de tarefas na hora.","Aperte Ctrl + Shift + Espaço em qualquer lugar para trocar de clone."],
+      cta:["Criar meu primeiro clone","Continuar","Continuar","Criar e abrir"],
+      hi:["Agente a postos.","Pronto quando você estiver.","Duas contas? Moleza."], hover:["Precisa de outra conta?","Discreto. Eficiente. Clonado.","Deixa os logins comigo."],
+      p1:"Um Claude instalado, várias contas: trabalho, pessoal, um cliente.", p2:"Dê a cada clone seu próprio nome, cor e visual.", p3:"Troque entre eles de qualquer lugar com um atalho.", assure:"Leva cerca de um minuto. Dá para mudar tudo depois." }
+  };
+  var ART = ["","img/spy-think.png","img/spy-wave.png","img/spy-celebrate.png"];
+  var CREW = { en:{ purple:"Purple. I take the side gigs.", blue:"Lead agent. Let's set you up.", green:"Green. Strictly off the record." },
+               pt:{ purple:"Roxo. Eu cuido dos freelas.", blue:"Agente principal. Vamos lá?", green:"Verde. Tudo em off." } };
+  var lang = (navigator.language||"en").toLowerCase().indexOf("pt") === 0 ? "pt" : "en", step = 0, greet = Math.floor(Math.random()*3);
+  var $ = function(id){ return document.getElementById(id); };
+
+  function swapText(el, txt){ if (el.textContent === txt) return; el.classList.add("out"); setTimeout(function(){ el.textContent = txt; el.classList.remove("out"); }, 170); }
+  function say(t){ swapText($("say"), t); }
+  function setArt(src){
+    var img = $("artImg"); if (img.getAttribute("src") === src) return;
+    img.classList.add("out");
+    setTimeout(function(){ img.src = src; img.onload = function(){ img.classList.remove("out"); }; if (img.complete) img.classList.remove("out"); }, 220);
+  }
+  function render(){
+    var L = T[lang];
+    swapText($("title"), L.title[step]); swapText($("lead"), L.lead[step]); $("ctaText").textContent = L.cta[step];
+    document.querySelectorAll("[data-i]").forEach(function(el){ el.textContent = L[el.dataset.i]; });
+    $("points").style.display = step === 0 ? "" : "none";
+    $("crew").classList.toggle("gone", step !== 0);
+    $("art").classList.toggle("gone", step === 0);
+    if (step > 0) setArt(ART[step]);
+    labels.forEach(function(t,i){ t.textContent = L.steps[i]; t.classList.toggle("done", i < step); t.classList.toggle("now", i === step); });
+    stopEls.forEach(function(s,i){ s.classList.toggle("done", i <= step); });
+  }
+  /* trail A: Lot's little feet, with the walking spy */
+  var svg = $("trail"), D = "M44 70 C134 30, 206 98, 278 66 S408 32, 480 62 S612 98, 712 62";
+  svg.innerHTML = '<path class="path" d="'+D+'"/>';
+  var path = svg.querySelector(".path"), L = path.getTotalLength(), g = "";
+  /* stops sit exactly on the path's anchor points (not on guessed fractions of its length) */
+  function lengthAt(x, y){ var best = 0, bd = Infinity; for (var s = 0; s <= L; s += 1){ var p = path.getPointAtLength(s), d = (p.x-x)*(p.x-x) + (p.y-y)*(p.y-y); if (d < bd){ bd = d; best = s; } } return best; }
+  var stops = [[44,70],[278,66],[480,62],[712,62]].map(function(n){ return lengthAt(n[0], n[1]); });
+  for (var i = 1; i < 28; i++){
+    var at = i/28*L; if (stops.some(function(s){ return Math.abs(s-at) < 20; })) continue;
+    var p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(L, at+1)), ang = Math.atan2(q.y-p.y, q.x-p.x)*180/Math.PI;
+    /* position lives on the outer group; the inner group is the one that animates, so the
+       pop-in scale never overwrites the translate/rotate that puts the print on the path */
+    g += '<g transform="translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+ang.toFixed(1)+')"><g class="print" data-at="'+at.toFixed(1)+'"><ellipse cx="-4" cy="-3" rx="4.4" ry="2.9"/><ellipse cx="5" cy="3" rx="4.4" ry="2.9"/></g></g>';
+  }
+  stops.forEach(function(at,i){ var p = path.getPointAtLength(at);
+    g += '<ellipse class="stop" data-i="'+i+'" cx="'+p.x+'" cy="'+(p.y+4)+'" rx="19" ry="7.5"/><text class="lbl" data-i="'+i+'" x="'+p.x+'" y="'+(p.y+32)+'"></text>'; });
+  g += '<g id="wk"><image id="wkImg" href="img/spy-walk.png" x="-24" y="-76" width="48" height="72"/></g>';
+  svg.insertAdjacentHTML("beforeend", g);
+  var labels = Array.prototype.slice.call(svg.querySelectorAll(".lbl")), stopEls = Array.prototype.slice.call(svg.querySelectorAll(".stop"));
+  var wk = $("wk"), wkImg = $("wkImg"), pos = 0, walkToken = 0;
+  var prints = Array.prototype.slice.call(svg.querySelectorAll(".print"));
+  function place(at){
+    pos = at;  /* live position, so a new walk always starts where the agent really is */
+    var p = path.getPointAtLength(at); wk.setAttribute("transform","translate("+p.x.toFixed(1)+","+p.y.toFixed(1)+")");
+    prints.forEach(function(pr){ var on = +pr.dataset.at < at - 8; if (pr.classList.contains("on") !== on) pr.classList.toggle("on", on); });
+  }
+  function walk(to){
+    var token = ++walkToken;                          /* cancels any walk still running */
+    var from = pos, t0 = performance.now();
+    var dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Math.min(1500, 450 + Math.abs(to-from)*3);
+    wkImg.setAttribute("transform", to < from ? "scale(-1,1)" : "");
+    (function frame(now){
+      if (token !== walkToken) return;
+      var k = dur ? Math.min(1,(now-t0)/dur) : 1, e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k+2,2)/2;
+      place(from + (to-from)*e);
+      wkImg.setAttribute("y", (-76 - Math.abs(Math.sin(k*Math.PI*7))*5*(1-k)).toFixed(1));
+      if (k < 1) requestAnimationFrame(frame); else { place(to); wkImg.setAttribute("y","-76"); wkImg.setAttribute("transform",""); }
+    })(t0);
+  }
+  function go(n){ n = Math.max(0, Math.min(3, n)); if (n === step) return; step = n; walk(stops[n]); render(); }
+  svg.querySelectorAll(".stop,.lbl").forEach(function(el){ el.addEventListener("click", function(){ go(+el.dataset.i); }); });
+  $("cta").addEventListener("click", function(){ go(step === 3 ? 0 : step + 1); });
+
+  /* crew: hovered agent does its own move; neighbours lean toward it */
+  var agents = Array.prototype.slice.call(document.querySelectorAll(".agent"));
+  function heat(a){
+    var i = agents.indexOf(a);
+    agents.forEach(function(b, j){
+      b.classList.toggle("hot", b === a);
+      var lift = b.querySelector(".lift");
+      lift.style.transform = (a && b !== a) ? "translateY(-3px) rotate(" + (j < i ? 4 : -4) + "deg)" : "";
+    });
+  }
+  agents.forEach(function(a){
+    a.addEventListener("mouseenter", function(){ heat(a); say(CREW[lang][a.dataset.who]); });
+    a.addEventListener("focus", function(){ heat(a); say(CREW[lang][a.dataset.who]); });
+    a.addEventListener("mouseleave", function(){ heat(null); say(T[lang].hi[greet]); });
+    a.addEventListener("blur", function(){ heat(null); });
+    a.addEventListener("click", function(){ heat(null); requestAnimationFrame(function(){ heat(a); }); say(CREW[lang][a.dataset.who]); });
+  });
+  var art = $("art");
+  art.addEventListener("mouseenter", function(){ say(T[lang].hover[Math.floor(Math.random()*3)]); });
+  art.addEventListener("mouseleave", function(){ say(T[lang].hi[greet]); });
+  art.addEventListener("click", function(){ art.classList.add("poke"); say(T[lang].hover[Math.floor(Math.random()*3)]); setTimeout(function(){ art.classList.remove("poke"); }, 600); });
+
+  function setLang(l){ lang = l; document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    document.querySelectorAll(".lang [role=radio]").forEach(function(b){ b.setAttribute("aria-checked", String(b.dataset.l === l)); });
+    say(T[l].hi[greet]); render(); }
+  document.querySelectorAll(".lang [role=radio]").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.dataset.l); }); });
+  document.querySelectorAll("#tseg button").forEach(function(b){ b.addEventListener("click", function(){
+    if (b.dataset.t) document.documentElement.setAttribute("data-theme", b.dataset.t); else document.documentElement.removeAttribute("data-theme");
+    document.querySelectorAll("#tseg button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); }); });
+  place(0); setLang(lang);
+})();
+</script>

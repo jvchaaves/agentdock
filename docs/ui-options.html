@@ -1,0 +1,276 @@
+<title>Lots of Agents UI directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a design-review board. Each direction = label column + a live Windows 11 window mock. */
+:root{
+  --bg:#eef0f3; --paper:#ffffff; --ink:#15171c; --muted:#5d6370; --line:#d7dbe2;
+  --win:#f3f4f7; --win-side:#e9ebf0; --win-card:#ffffff; --win-line:#dfe2e8; --win-ink:#1b1d22; --win-muted:#6a707c;
+  --accent:#2f6fe4; --ok:#1f9d55; --clay:#d97757;
+  --t-blue:#5B8DEF; --t-green:#34C759; --t-orange:#FF9F0A; --t-purple:#BF5AF2; --t-pink:#FF375F;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --winfont:"Segoe UI Variable Text","Segoe UI", "Inter", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101216; --paper:#171a20; --ink:#eceef2; --muted:#9aa1ad; --line:#2a2f38;
+  --win:#202227; --win-side:#1a1c20; --win-card:#2a2d33; --win-line:#353941; --win-ink:#f1f2f4; --win-muted:#9ba1ab;
+  --accent:#6ea0ff; --ok:#4cc985; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101216; --paper:#171a20; --ink:#eceef2; --muted:#9aa1ad; --line:#2a2f38;
+  --win:#202227; --win-side:#1a1c20; --win-card:#2a2d33; --win-line:#353941; --win-ink:#f1f2f4; --win-muted:#9ba1ab;
+  --accent:#6ea0ff; --ok:#4cc985; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+header h1{font:700 clamp(30px,5vw,46px)/1.05 var(--display);margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+header p{color:var(--muted);max-width:62ch;margin:0}
+.explain{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.explain h2{font:600 13px/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.explain p{margin:0;font-size:14px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+.flow span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.opt{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.opt{grid-template-columns:1fr}}
+.meta .letter{font:700 56px/1 var(--display);color:var(--accent)}
+.meta h3{font:700 24px/1.15 var(--display);margin:6px 0 8px;text-wrap:balance}
+.meta p{color:var(--muted);font-size:14px;margin:0 0 10px}
+.meta ul{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.meta .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);border:1px solid currentColor;border-radius:999px;padding:1px 9px;margin-bottom:6px}
+/* ---- Windows 11 window chrome ---- */
+.stage{overflow-x:auto;padding:4px}
+.win{font:13px/1.45 var(--winfont);color:var(--win-ink);background:var(--win);border:1px solid var(--win-line);border-radius:10px;overflow:hidden;box-shadow:0 18px 50px -20px rgba(10,14,25,.35);min-width:620px}
+.tb{display:flex;align-items:center;gap:8px;height:34px;padding-left:12px;font-size:12px;color:var(--win-muted)}
+.tb .ctl{margin-left:auto;display:flex}
+.tb .ctl i{width:44px;height:34px;display:grid;place-items:center;font-style:normal;font-size:12px}
+.logo{width:16px;height:16px;flex:none}
+.cico{position:relative;flex:none;border-radius:22%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 2px var(--c)}
+.cico svg{width:64%;height:64%}
+.cico b{position:absolute;right:-12%;bottom:-12%;width:44%;height:44%;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 10px/1 var(--winfont);border:2px solid var(--win)}
+.s56{width:56px;height:56px}.s40{width:40px;height:40px}.s32{width:32px;height:32px}.s24{width:24px;height:24px}.s88{width:88px;height:88px}.s120{width:120px;height:120px}
+.s88 b{font-size:16px}.s120 b{font-size:22px}
+.btn{font:inherit;border-radius:6px;border:1px solid var(--win-line);background:var(--win-card);color:var(--win-ink);padding:5px 12px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill{font-size:11px;border-radius:999px;padding:1px 8px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:600}
+.pill.off{background:color-mix(in srgb,var(--win-muted) 14%,transparent);color:var(--win-muted)}
+.muted{color:var(--win-muted)}
+/* A */
+.a-grid{display:grid;grid-template-columns:200px 1fr;min-height:340px}
+.a-side{background:var(--win-side);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.a-side .it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px}
+.a-side .it.on{background:var(--win-card);box-shadow:inset 3px 0 0 var(--accent)}
+.a-main{padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.a-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.a-card{background:var(--win-card);border:1px solid var(--win-line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.a-card .row{display:flex;align-items:center;gap:10px}
+.a-card.new{border-style:dashed;align-items:center;justify-content:center;color:var(--win-muted)}
+/* B */
+.b{padding:34px 20px 40px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--clay) 12%,transparent),transparent 60%)}
+.b h4{font:600 22px/1.2 var(--winfont);margin:0 0 4px}
+.b-row{display:flex;justify-content:center;gap:28px;margin-top:26px;flex-wrap:wrap}
+.b-tile{display:flex;flex-direction:column;align-items:center;gap:8px;width:110px}
+.b-tile .cico{transition:transform .15s}
+.b-tile:hover .cico{transform:translateY(-3px)}
+/* C */
+.c{background:linear-gradient(180deg,#5a6f9d,#2c3753);padding:26px 20px 0;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.c-dock{display:flex;align-items:flex-end;gap:12px;padding:10px 14px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.28);border-radius:16px;margin-bottom:-1px}
+.c-dock .sep{width:1px;height:40px;background:rgba(255,255,255,.35)}
+.c-dock .d{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:11px}
+.c-dock .dot{width:5px;height:5px;border-radius:50%;background:#fff}
+.c-task{width:100%;height:46px;background:rgba(20,22,28,.85);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
+.c-task i{width:30px;height:30px;border-radius:6px;display:grid;place-items:center}
+/* D */
+.d-desk{background:linear-gradient(160deg,#20304d,#111723);min-height:360px;position:relative}
+.d-fly{position:absolute;right:16px;bottom:56px;width:320px;background:var(--win);border:1px solid var(--win-line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 40px -12px rgba(0,0,0,.5)}
+.d-search{display:flex;align-items:center;gap:8px;background:var(--win-card);border:1px solid var(--win-line);border-bottom:2px solid var(--accent);border-radius:6px;padding:6px 10px;color:var(--win-muted)}
+.d-list .r{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px}
+.d-list .r.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.d-list kbd{margin-left:auto;font:11px var(--mono);color:var(--win-muted);border:1px solid var(--win-line);border-radius:4px;padding:0 5px}
+.d-bar{position:absolute;left:0;right:0;bottom:0;height:44px;background:rgba(18,20,26,.92);display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 14px;color:#c9ced8;font-size:11px}
+.d-tray{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.14)}
+/* E */
+.e{display:grid;grid-template-columns:1fr 280px;min-height:360px}
+.e-form{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.e-field label{display:block;font-size:12px;color:var(--win-muted);margin-bottom:4px}
+.e-input{background:var(--win-card);border:1px solid var(--win-line);border-bottom:2px solid var(--accent);border-radius:6px;padding:6px 10px}
+.e-sw{display:flex;gap:8px}
+.e-sw i{width:24px;height:24px;border-radius:50%;background:var(--c)}
+.e-sw i.on{box-shadow:0 0 0 2px var(--win),0 0 0 4px var(--c)}
+.e-logos{display:flex;gap:10px}
+.e-logo{width:54px;height:54px;border-radius:10px;border:1px solid var(--win-line);background:var(--win-card);display:grid;place-items:center;font-size:11px;color:var(--win-muted);text-align:center}
+.e-logo.on{border:2px solid var(--accent)}
+.e-prev{background:var(--win-side);border-left:1px solid var(--win-line);padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.e-tbar{width:100%;background:rgba(18,20,26,.9);border-radius:8px;padding:8px;display:flex;gap:8px;justify-content:center}
+/* F */
+.f{padding:0}
+.f table{width:100%;border-collapse:collapse;font-size:12.5px}
+.f th{font-weight:600;text-align:left;color:var(--win-muted);padding:8px 12px;border-bottom:1px solid var(--win-line);background:var(--win-side)}
+.f td{padding:8px 12px;border-bottom:1px solid var(--win-line);vertical-align:middle}
+.f td.m{font:12px var(--mono);color:var(--win-muted)}
+.f .cmd{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--win-side);font:12px var(--mono);color:var(--win-muted);border-top:1px solid var(--win-line)}
+.legend{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="burst" overflow="visible" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#d97757"/>
+    <g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 8v24M8 20h24M11.5 11.5l17 17M28.5 11.5l-17 17M14 9.5l12 21M26 9.5l-12 21"/></g></symbol>
+  <symbol id="gpt" overflow="visible" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#111"/><circle cx="20" cy="20" r="9" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="20" cy="20" r="3" fill="#fff"/></symbol>
+  <symbol id="tiles" overflow="visible" viewBox="0 0 40 40"><rect x="2" y="2" width="22" height="22" rx="5" fill="#BF5AF2"/><rect x="9" y="9" width="22" height="22" rx="5" fill="#34C759" stroke="#fff" stroke-width="1.5"/><rect x="16" y="16" width="22" height="22" rx="5" fill="#5B8DEF" stroke="#fff" stroke-width="1.5"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Lots of Agents para Windows: 6 direções de interface</h1>
+  <p>Cada opção abaixo é a mesma ferramenta com outra cara. Os clones de exemplo são Claude Trabalho (azul), Claude Lazer (verde), Claude Estudo (roxo) e ChatGPT Cliente. Responda no chat com a letra que mais gostou, ou misture (por exemplo, "A com o editor da E").</p>
+</header>
+
+<section class="explain" aria-label="Como o app funciona">
+  <div><h2>O que é o Lots of Agents</h2><p>É um gerenciador. Ele não é o Claude e não abre o Claude sozinho. Você usa ele para criar e personalizar clones, e cada clone vira um app próprio no Menu Iniciar e na barra de tarefas.</p></div>
+  <div><h2>No dia a dia</h2><p>Você nem precisa abrir o Lots of Agents. Clica direto em "Claude Trabalho" no Menu Iniciar, na Área de Trabalho ou na barra de tarefas (dá para fixar).</p>
+    <div class="flow"><span>Lots of Agents</span>→<span>cria "Claude Trabalho"</span>→<span>atalho + botão próprio</span></div></div>
+  <div><h2>O seletor de perfis (opção B)</h2><p>É só a tela inicial do gerenciador mostrando seus clones em ícones grandes. Clicar num ícone abre aquele clone. O Claude principal continua separado e intacto.</p></div>
+</section>
+
+<!-- A -->
+<section class="opt">
+  <div class="meta"><div class="letter">A</div><span class="tag">Nativo do Windows 11</span><h3>Painel com barra lateral</h3>
+    <p>Parece um app de Configurações do Windows. Apps à esquerda, clones como cards com status.</p>
+    <ul><li>Mais completo para quem tem muitos clones</li><li>Status "aberto" visível</li><li>Familiar para usuário de Windows</li></ul></div>
+  <div class="stage"><div class="win">
+    <div class="tb"><svg class="logo"><use href="#tiles"/></svg>Lots of Agents<div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+    <div class="a-grid">
+      <nav class="a-side">
+        <div class="it on"><svg class="logo"><use href="#burst"/></svg>Claude <span class="muted" style="margin-left:auto">3</span></div>
+        <div class="it"><svg class="logo"><use href="#gpt"/></svg>ChatGPT <span class="muted" style="margin-left:auto">1</span></div>
+        <div class="it muted">⚙&nbsp; Configurações</div>
+      </nav>
+      <div class="a-main">
+        <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:20px;font-weight:600">Claude</strong><span class="muted">versão 6.28 · Microsoft Store</span><button class="btn pri" style="margin-left:auto">+ Novo clone</button></div>
+        <div class="a-cards">
+          <div class="a-card"><div class="row"><span class="cico s40" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg><b>T</b></span><div><strong>Trabalho</strong><br><span class="pill">aberto</span></div></div><div class="row"><button class="btn">Mostrar</button><button class="btn" aria-label="Mais">⋯</button></div></div>
+          <div class="a-card"><div class="row"><span class="cico s40" style="--c:var(--t-green)"><svg><use href="#burst"/></svg><b>L</b></span><div><strong>Lazer</strong><br><span class="pill off">usado há 2 h</span></div></div><div class="row"><button class="btn pri">Abrir</button><button class="btn" aria-label="Mais">⋯</button></div></div>
+          <div class="a-card"><div class="row"><span class="cico s40" style="--c:var(--t-purple)"><svg><use href="#burst"/></svg><b>E</b></span><div><strong>Estudo</strong><br><span class="pill off">usado ontem</span></div></div><div class="row"><button class="btn pri">Abrir</button><button class="btn" aria-label="Mais">⋯</button></div></div>
+          <div class="a-card new">+ Novo clone do Claude</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- B -->
+<section class="opt">
+  <div class="meta"><div class="letter">B</div><span class="tag">Simples e visual</span><h3>Seletor de perfis</h3>
+    <p>A tela inicial do gerenciador mostra seus clones como ícones grandes. Clicou, abriu aquele clone.</p>
+    <ul><li>O mais fácil de entender</li><li>Bonito com logos personalizados</li><li>Edição fica num menu ao clicar com o botão direito</li></ul></div>
+  <div class="stage"><div class="win">
+    <div class="tb"><svg class="logo"><use href="#tiles"/></svg>Lots of Agents<div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+    <div class="b">
+      <h4>Qual conta agora?</h4><div class="muted">Escolha um clone para abrir</div>
+      <div class="b-row">
+        <div class="b-tile"><span class="cico s88" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg><b>T</b></span><strong>Claude Trabalho</strong><span class="pill">aberto</span></div>
+        <div class="b-tile"><span class="cico s88" style="--c:var(--t-green)"><svg><use href="#burst"/></svg><b>L</b></span><strong>Claude Lazer</strong><span class="pill off">fechado</span></div>
+        <div class="b-tile"><span class="cico s88" style="--c:var(--t-orange)"><svg><use href="#gpt"/></svg><b>C</b></span><strong>ChatGPT Cliente</strong><span class="pill off">fechado</span></div>
+        <div class="b-tile"><span class="cico s88" style="--c:var(--win-muted);background:transparent;box-shadow:inset 0 0 0 2px var(--win-line)"><span style="font-size:30px;color:var(--win-muted)">+</span></span><span class="muted">Novo clone</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- C -->
+<section class="opt">
+  <div class="meta"><div class="letter">C</div><span class="tag">Sempre à mão</span><h3>Dock flutuante</h3>
+    <p>Uma barrinha translúcida, estilo Mac, que fica na borda da tela com todos os clones. O gerenciador completo abre pelo ícone de engrenagem.</p>
+    <ul><li>Troca de conta em um clique</li><li>Ponto embaixo = clone aberto</li><li>Pode esconder sozinho</li></ul></div>
+  <div class="stage"><div class="win" style="border-radius:10px">
+    <div class="c">
+      <div class="c-dock" role="img" aria-label="Dock com quatro clones">
+        <div class="d"><span class="cico s40" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg><b>T</b></span><i class="dot"></i></div>
+        <div class="d"><span class="cico s40" style="--c:var(--t-green)"><svg><use href="#burst"/></svg><b>L</b></span><i class="dot" style="opacity:0"></i></div>
+        <div class="d"><span class="cico s40" style="--c:var(--t-purple)"><svg><use href="#burst"/></svg><b>E</b></span><i class="dot"></i></div>
+        <div class="d"><span class="cico s40" style="--c:var(--t-orange)"><svg><use href="#gpt"/></svg><b>C</b></span><i class="dot" style="opacity:0"></i></div>
+        <div class="sep"></div>
+        <div class="d"><span style="width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;font-size:18px">+</span><i class="dot" style="opacity:0"></i></div>
+        <div class="d"><span style="width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff">⚙</span><i class="dot" style="opacity:0"></i></div>
+      </div>
+      <div class="c-task"><i style="background:#3b82f6;color:#fff">⊞</i><i><svg class="s24"><use href="#burst"/></svg></i><i><span class="cico s24" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg></span></i><i><span class="cico s24" style="--c:var(--t-purple)"><svg><use href="#burst"/></svg></span></i></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- D -->
+<section class="opt">
+  <div class="meta"><div class="letter">D</div><span class="tag">Para teclado</span><h3>Bandeja + busca rápida</h3>
+    <p>Fica só um ícone perto do relógio. Clique (ou um atalho como Win+Alt+A), digite "tra", Enter, e o Claude Trabalho abre.</p>
+    <ul><li>Some da frente quando não está em uso</li><li>Números 1–9 abrem direto</li><li>Ótimo combinado com A ou B</li></ul></div>
+  <div class="stage"><div class="win">
+    <div class="d-desk">
+      <div class="d-fly">
+        <div class="d-search">⌕ <span>tra</span><span style="margin-left:auto;font:11px var(--mono)">Win+Alt+A</span></div>
+        <div class="d-list">
+          <div class="r on"><span class="cico s24" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg></span>Claude <strong>Tra</strong>balho <span class="pill">aberto</span><kbd>1</kbd></div>
+          <div class="r"><span class="cico s24" style="--c:var(--t-green)"><svg><use href="#burst"/></svg></span>Claude Lazer<kbd>2</kbd></div>
+          <div class="r"><span class="cico s24" style="--c:var(--t-purple)"><svg><use href="#burst"/></svg></span>Claude Estudo<kbd>3</kbd></div>
+        </div>
+        <div style="display:flex;gap:8px;border-top:1px solid var(--win-line);padding-top:10px"><button class="btn">+ Novo clone</button><button class="btn" style="margin-left:auto">Abrir gerenciador</button></div>
+      </div>
+      <div class="d-bar"><span class="d-tray"><svg class="logo"><use href="#tiles"/></svg></span><span>PT-BR</span><span>19:52<br>30/11/2026</span></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- E -->
+<section class="opt">
+  <div class="meta"><div class="letter">E</div><span class="tag">Foco em personalizar</span><h3>Estúdio do clone</h3>
+    <p>A tela de criar e editar vira a estrela: nome, cor, logo (do Claude, uma imagem sua ou um emoji/inicial) e uma prévia ao vivo de como fica na barra de tarefas.</p>
+    <ul><li>Responde ao pedido de logo personalizado</li><li>Prévia real da barra de tarefas</li><li>Serve de editor para A, B, C ou D</li></ul></div>
+  <div class="stage"><div class="win">
+    <div class="tb"><svg class="logo"><use href="#tiles"/></svg>Editar Claude Trabalho<div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+    <div class="e">
+      <div class="e-form">
+        <div class="e-field"><label>Nome</label><div class="e-input">Trabalho</div></div>
+        <div class="e-field"><label>Cor</label><div class="e-sw"><i class="on" style="--c:var(--t-blue)"></i><i style="--c:var(--t-green)"></i><i style="--c:var(--t-orange)"></i><i style="--c:var(--t-purple)"></i><i style="--c:var(--t-pink)"></i><i style="--c:#AC8E68"></i><span class="muted" style="align-self:center">Mais…</span></div></div>
+        <div class="e-field"><label>Logo</label><div class="e-logos">
+          <div class="e-logo on"><svg class="s32"><use href="#burst"/></svg></div>
+          <div class="e-logo">Imagem…</div>
+          <div class="e-logo" style="font:700 20px var(--winfont);color:var(--win-ink)">T</div>
+          <div class="e-logo">Sem selo</div></div></div>
+        <div class="e-field"><label>Onde aparece</label><div class="muted">☑ Menu Iniciar &nbsp; ☑ Área de Trabalho &nbsp; ☐ Iniciar com o Windows</div></div>
+        <div style="display:flex;gap:8px;margin-top:auto"><button class="btn pri">Salvar</button><button class="btn">Cancelar</button><span class="muted" style="margin-left:auto;align-self:center">O login e as conversas não mudam</span></div>
+      </div>
+      <div class="e-prev">
+        <span class="cico s120" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg><b>T</b></span>
+        <strong>Claude Trabalho</strong>
+        <div class="muted" style="font-size:12px">Na barra de tarefas</div>
+        <div class="e-tbar"><svg class="s24"><use href="#burst"/></svg><span class="cico s24" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg></span><span class="cico s24" style="--c:var(--t-green)"><svg><use href="#burst"/></svg></span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- F -->
+<section class="opt">
+  <div class="meta"><div class="letter">F</div><span class="tag">Power user</span><h3>Tabela compacta</h3>
+    <p>Tudo numa lista densa, com a pasta de dados, o ID da barra de tarefas e o comando equivalente. Bom para quem tem muitos clones ou gosta de linha de comando.</p>
+    <ul><li>Mostra o que está por trás</li><li>Copia o comando de cada ação</li><li>Menos amigável para iniciantes</li></ul></div>
+  <div class="stage"><div class="win">
+    <div class="tb"><svg class="logo"><use href="#tiles"/></svg>Lots of Agents<div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+    <div class="f">
+      <table>
+        <thead><tr><th>Clone</th><th>App</th><th>Status</th><th>Pasta</th><th>ID na barra</th></tr></thead>
+        <tbody>
+          <tr><td><span style="display:inline-flex;gap:8px;align-items:center"><span class="cico s24" style="--c:var(--t-blue)"><svg><use href="#burst"/></svg></span>Claude Trabalho</span></td><td>Claude</td><td><span class="pill">aberto</span></td><td class="m">Clones\claude-trabalho</td><td class="m">…claude.trabalho.c3d61b</td></tr>
+          <tr><td><span style="display:inline-flex;gap:8px;align-items:center"><span class="cico s24" style="--c:var(--t-green)"><svg><use href="#burst"/></svg></span>Claude Lazer</span></td><td>Claude</td><td><span class="pill off">fechado</span></td><td class="m">Clones\claude-lazer</td><td class="m">…claude.lazer.29d5e9</td></tr>
+          <tr><td><span style="display:inline-flex;gap:8px;align-items:center"><span class="cico s24" style="--c:var(--t-purple)"><svg><use href="#burst"/></svg></span>Claude Estudo</span></td><td>Claude</td><td><span class="pill">aberto</span></td><td class="m">Clones\claude-estudo</td><td class="m">…claude.estudo.7a01f2</td></tr>
+          <tr><td><span style="display:inline-flex;gap:8px;align-items:center"><span class="cico s24" style="--c:var(--t-orange)"><svg><use href="#gpt"/></svg></span>ChatGPT Cliente</span></td><td>ChatGPT <span class="muted">beta</span></td><td><span class="pill off">fechado</span></td><td class="m">Clones\chatgpt-cliente</td><td class="m">…chatgpt.cliente.b19e40</td></tr>
+        </tbody>
+      </table>
+      <div class="cmd">&gt; LotsOfAgents.exe --edit claude-trabalho --color "#5B8DEF" <span style="margin-left:auto">Copiar</span></div>
+    </div>
+  </div></div>
+</section>
+
+<p class="legend">Todas as opções usam o mesmo motor que já está funcionando: cada clone tem login próprio, ícone colorido ou logo seu, e botão próprio na barra de tarefas.</p>
+</div>

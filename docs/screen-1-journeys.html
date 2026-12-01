@@ -1,0 +1,318 @@
+<title>Welcome Journeys</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: option switcher, then the real 780px welcome window. Footer swaps between 3 step-indicator concepts: Footprints, String lights, Friends collection. */
+:root{
+  --desk:#cfd5e0; --win:#f7f8fa; --line:#dfe2e8; --ink:#17191e; --muted:#636a76; --soft:#eceff4;
+  --accent:#2f6fe4; --on-accent:#fff; --stage:#e9eefa; --shadow:rgba(12,18,32,.30); --track:#d4dae4;
+  --blue:#5B8DEF; --green:#34C759; --purple:#BF5AF2; --pink:#FF6F91; --warm:#FFC24B; --leaf:#4CC38A; --face:#1d2030;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --hand:"Caveat","Segoe Print",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#0b0d11; --win:#1e2025; --line:#33373f; --ink:#f0f1f3; --muted:#9aa0aa; --soft:#272a30;
+  --accent:#6ea0ff; --on-accent:#0b1220; --stage:#222838; --shadow:rgba(0,0,0,.65); --track:#383d47; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#0b0d11; --win:#1e2025; --line:#33373f; --ink:#f0f1f3; --muted:#9aa0aa; --soft:#272a30;
+  --accent:#6ea0ff; --on-accent:#0b1220; --stage:#222838; --shadow:rgba(0,0,0,.65); --track:#383d47; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font:14px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.pick{max-width:780px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.pick{grid-template-columns:1fr}}
+.pick button{text-align:left;background:var(--win);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.pick button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.pick b{font:700 15px var(--display)}
+.pick small{color:var(--muted);font-size:12px}
+.review{max-width:780px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--win);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{border:none;background:transparent;color:var(--muted);padding:3px 9px;border-radius:6px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+
+.win{max-width:780px;margin:0 auto;background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 30px 80px -30px var(--shadow)}
+.tb{display:flex;align-items:center;gap:8px;height:38px;padding-left:12px;font-size:12px;color:var(--muted)}
+.tb .ctl{display:flex}.tb .ctl i{width:44px;height:38px;display:grid;place-items:center;font-style:normal}
+.lang{margin-left:auto;display:flex;align-items:center;gap:6px;height:26px;padding:0 3px 0 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.lang svg{width:13px;height:13px;color:var(--muted)}
+.lang [role=radio]{border:none;background:transparent;color:var(--muted);font:600 11px/1 var(--body);letter-spacing:.04em;height:20px;min-width:30px;padding:0 8px;border-radius:999px}
+.lang [role=radio][aria-checked="true"]{background:var(--win);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+.screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:390px}
+@media (max-width:680px){.screen{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--stage);position:relative;display:grid;place-items:center;overflow:hidden;min-height:300px}
+.stage svg.m{position:relative;width:340px;max-width:94%;height:auto;aspect-ratio:340/290;overflow:visible}
+.bubble{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:var(--win);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:6px 14px 7px;font:600 21px/1.1 var(--hand);box-shadow:0 8px 20px -10px var(--shadow);white-space:nowrap;transition:transform .2s}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--win);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bubble.pop{animation:bpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bpop{0%{transform:translateX(-50%) scale(.85)}100%{transform:translateX(-50%) scale(1)}}
+.copy{padding:44px 38px 26px;display:flex;flex-direction:column;gap:16px}
+.copy h1{font:800 36px/1.03 var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.copy .lead{margin:0;color:var(--muted);font-size:15px;max-width:34ch}
+.points{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:10px}
+.points li{display:flex;gap:10px;align-items:center;font-size:13.5px}
+.points svg{width:26px;height:26px;flex:none;overflow:visible}
+.cta{margin-top:auto;font:600 15px var(--body);background:var(--accent);color:var(--on-accent);border:none;border-radius:12px;padding:13px 18px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s;box-shadow:0 10px 24px -14px var(--accent)}
+.cta:hover{transform:translateY(-1px)}
+.assure{margin:-4px 0 0;font-size:12px;color:var(--muted);text-align:center}
+
+/* ----- agents + hover ----- */
+.agent{cursor:pointer}
+.agent .bod{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.agent:hover .bod,.agent.poke .bod{transform:translateY(-10px) scale(1.05,.97)}
+.happy,.heart{opacity:0;transition:opacity .15s}
+.agent:hover .happy,.agent.poke .happy{opacity:1}
+.agent:hover .calm,.agent.poke .calm{opacity:0}
+.agent:hover .heart,.agent.poke .heart{opacity:1;animation:float 1s ease-out infinite}
+.agent .sprout{transform-box:fill-box;transform-origin:50% 100%}
+.agent:hover .sprout{animation:wiggle .5s ease-in-out 2}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-16deg)}70%{transform:rotate(14deg)}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-30deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-24deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes pop{0%{transform:scale(.85) translateY(16px)}60%{transform:scale(1.03)}100%{transform:none}}
+.enter{animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}
+.idle{animation:idle 3s ease-in-out infinite}
+.wave{transform-box:fill-box;transform-origin:30% 95%;animation:wave 1.5s ease-in-out .7s 2}
+.calm{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+
+/* ----- journeys ----- */
+.journey{border-top:1px solid var(--line);padding:10px 26px 12px;min-height:104px;position:relative}
+.journey > div{display:none}
+.journey[data-v="a"] .j-a,.journey[data-v="b"] .j-b,.journey[data-v="c"] .j-c{display:block}
+.jlabel{display:flex;justify-content:space-between;padding:0 6px;font-size:11px;font-weight:600;color:var(--muted)}
+.jlabel span{width:90px;text-align:center}
+.jlabel span.now{color:var(--ink)}
+.jlabel span.done{color:var(--accent)}
+/* A footprints */
+.j-a svg{width:100%;height:70px;display:block;overflow:visible}
+.j-a .path{fill:none;stroke:var(--track);stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+.j-a .stone{fill:var(--win);stroke:var(--track);stroke-width:2;transition:fill .3s,stroke .3s}
+.j-a .stone.done{fill:color-mix(in srgb,var(--accent) 18%,var(--win));stroke:var(--accent)}
+.j-a .print{fill:var(--accent);opacity:0;transition:opacity .25s}
+.j-a .print.on{opacity:.55}
+.j-a .walker{transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+/* B string lights */
+.j-b svg{width:100%;height:76px;display:block;overflow:visible}
+.j-b .wire{fill:none;stroke:var(--muted);stroke-width:1.6;opacity:.6}
+.j-b .bulb .glass{fill:var(--soft);stroke:var(--track);stroke-width:1.5;transition:fill .3s}
+.j-b .bulb .glow{fill:var(--warm);opacity:0;transition:opacity .3s}
+.j-b .bulb.lit .glass{fill:var(--warm);stroke:#e7a51f}
+.j-b .bulb.lit .glow{opacity:.28}
+.j-b .bulb.now .glow{opacity:.45;animation:pulse 1.6s ease-in-out infinite}
+.j-b .bulb.now{transform-box:fill-box;transform-origin:50% 0;animation:swing 2.4s ease-in-out infinite}
+.j-b .cap{fill:var(--muted)}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:.6}}
+@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+/* C friends collection */
+.j-c .slots{display:flex;justify-content:space-between;align-items:flex-end;padding:4px 6px 0}
+.j-c .slot{width:90px;display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;color:var(--muted);padding:0}
+.j-c .ring{width:52px;height:52px;border-radius:50%;border:2px dashed var(--track);display:grid;place-items:center;position:relative}
+.j-c .slot.now .ring{border-color:var(--accent);animation:breathe 1.6s ease-in-out infinite}
+.j-c .slot.done .ring{border-style:solid;border-color:transparent;background:var(--soft)}
+.j-c .ring svg{width:40px;height:40px;overflow:visible;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
+.j-c .slot.done .ring svg,.j-c .slot.now .ring svg{transform:scale(1)}
+.j-c .slot.now .ring svg{opacity:.35}
+.j-c .slot span{font-size:11px;font-weight:600}
+.j-c .slot.now span{color:var(--ink)}
+.j-c .slot.done span{color:var(--accent)}
+.j-c .line{position:absolute;left:70px;right:70px;top:38px;height:2px;background:var(--track);z-index:-1}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.journey button.hit{position:absolute;background:transparent;border:none;width:90px;height:90px;top:6px}
+
+.notes{max-width:780px;margin:18px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:13px;color:var(--muted)}
+.notes div{background:var(--win);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.notes strong{display:block;color:var(--ink);margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tiles" viewBox="0 0 40 40"><rect x="2" y="2" width="22" height="22" rx="5" fill="#BF5AF2"/><rect x="9" y="9" width="22" height="22" rx="5" fill="#34C759" stroke="#fff" stroke-width="1.5"/><rect x="16" y="16" width="22" height="22" rx="5" fill="#5B8DEF" stroke="#fff" stroke-width="1.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></symbol>
+</svg>
+
+<div class="pick" role="group" aria-label="Opções de trilha">
+  <button data-v="a" aria-pressed="true"><b>A · Pegadas</b><small>O Lot caminha por pedrinhas e deixa pegadas.</small></button>
+  <button data-v="b" aria-pressed="false"><b>B · Varal de luzes</b><small>Cada etapa acende uma lampadinha que balança.</small></button>
+  <button data-v="c" aria-pressed="false"><b>C · Coleção de amigos</b><small>Cada etapa feita ganha um Lot novo.</small></button>
+</div>
+<div class="review">
+  <span>Tema</span><span class="seg" id="tseg"><button data-t="" aria-pressed="true">Sistema</button><button data-t="light" aria-pressed="false">Claro</button><button data-t="dark" aria-pressed="false">Escuro</button></span>
+  <span>Passe o mouse nos Lots. Clique no botão azul ou nas etapas para avançar.</span>
+</div>
+
+<div class="win">
+  <div class="tb"><svg width="16" height="16"><use href="#tiles"/></svg>Lots of Agents
+    <div class="lang" role="radiogroup" aria-label="Language / Idioma"><svg aria-hidden="true"><use href="#i-globe"/></svg>
+      <button role="radio" aria-checked="true" data-l="en">EN</button><button role="radio" aria-checked="false" data-l="pt">PT</button></div>
+    <div class="ctl"><i>─</i><i>▢</i><i>✕</i></div></div>
+
+  <div class="screen">
+    <div class="stage">
+      <span class="bubble" id="bubble">Psst… want a twin?</span>
+      <svg class="m enter" id="stageArt" viewBox="0 0 340 290" role="img" aria-label="Lot and two clone friends"></svg>
+    </div>
+    <div class="copy">
+      <h1 data-i="title">Welcome to Lots of Agents</h1>
+      <p class="lead" data-i="lead">Keep several accounts of your AI apps signed in at once. Each one becomes its own app on your PC.</p>
+      <ul class="points">
+        <li><svg viewBox="0 0 120 120" aria-hidden="true" data-mini="#5B8DEF"></svg><span data-i="p1">One Claude install, many accounts: work, personal, a client.</span></li>
+        <li><svg viewBox="0 0 120 120" aria-hidden="true" data-mini="#34C759"></svg><span data-i="p2">Give every clone its own name, color and logo.</span></li>
+        <li><svg viewBox="0 0 120 120" aria-hidden="true" data-mini="#BF5AF2"></svg><span data-i="p3">Jump between them from anywhere with one shortcut.</span></li>
+      </ul>
+      <button class="cta" id="cta"><span data-i="cta">Create your first clone</span><span aria-hidden="true">→</span></button>
+      <p class="assure" data-i="assure">Takes about a minute. You can change everything later.</p>
+    </div>
+  </div>
+
+  <div class="journey" id="journey" data-v="a">
+    <div class="j-a"><svg viewBox="0 0 728 70" id="jaSvg"></svg></div>
+    <div class="j-b"><svg viewBox="0 0 728 76" id="jbSvg"></svg></div>
+    <div class="j-c"><div class="line"></div><div class="slots" id="jcSlots"></div></div>
+    <div class="jlabel" id="jlabel"></div>
+  </div>
+</div>
+
+<div class="notes">
+  <div><strong>Lot mais fofo</strong>Rostinho direto no corpo, bochechas, olhos com brilho e um brotinho no lugar da antena. Sem visor de robô.</div>
+  <div><strong>Passar o mouse</strong>O Lot pula de leve, fecha os olhinhos de felicidade, o brotinho mexe e sobe um coração. O balão diz quem ele é.</div>
+  <div><strong>Balão</strong>Frases curtas e fofas que mudam a cada visita, no idioma escolhido.</div>
+</div>
+
+<script>
+(function(){
+  var NS = "http://www.w3.org/2000/svg";
+  /* Lot v3: soft squircle body, face on the body, sprout on top. Returns SVG markup (inline, so hover CSS can reach it). */
+  function lot(c, opt){
+    opt = opt || {};
+    var arm = opt.wave
+      ? '<g class="wave"><rect x="101" y="40" width="15" height="28" rx="7.5" fill="'+c+'"/></g>'
+      : '<rect x="101" y="68" width="14" height="22" rx="7" fill="'+c+'"/>';
+    return '<g class="bod">'
+      + '<g class="sprout"><path d="M60 26c0-8 1-12 3-16" stroke="#3f8f66" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M63 12c4-7 12-8 16-6-2 7-9 10-16 6z" fill="var(--leaf)"/><path d="M61 16c-4-6-11-7-15-4 3 6 9 8 15 4z" fill="var(--leaf)" opacity=".85"/></g>'
+      + '<ellipse cx="45" cy="112" rx="11" ry="6" fill="'+c+'"/><ellipse cx="75" cy="112" rx="11" ry="6" fill="'+c+'"/>'
+      + '<ellipse cx="45" cy="112" rx="11" ry="6" fill="#000" opacity=".18"/><ellipse cx="75" cy="112" rx="11" ry="6" fill="#000" opacity=".18"/>'
+      + '<rect x="5" y="68" width="14" height="22" rx="7" fill="'+c+'"/>' + arm
+      + '<rect x="16" y="24" width="88" height="88" rx="36" fill="'+c+'"/>'
+      + '<ellipse cx="44" cy="40" rx="14" ry="7" fill="#fff" opacity=".28" transform="rotate(-20 44 40)"/>'
+      + '<g class="calm"><ellipse cx="46" cy="66" rx="6.5" ry="8" fill="var(--face)"/><ellipse cx="74" cy="66" rx="6.5" ry="8" fill="var(--face)"/>'
+      + '<circle cx="48.5" cy="62.5" r="2.4" fill="#fff"/><circle cx="76.5" cy="62.5" r="2.4" fill="#fff"/></g>'
+      + '<g class="happy"><path d="M39 67q7-8 14 0M67 67q7-8 14 0" stroke="var(--face)" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>'
+      + '<ellipse cx="35" cy="80" rx="7" ry="4.5" fill="var(--pink)" opacity=".45"/><ellipse cx="85" cy="80" rx="7" ry="4.5" fill="var(--pink)" opacity=".45"/>'
+      + '<path d="M54 79q6 6 12 0" stroke="var(--face)" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      + '</g>'
+      + '<path class="heart" d="M60 4c-3-5-11-3-9 3 1 4 9 8 9 8s8-4 9-8c2-6-6-8-9-3z" fill="var(--pink)" transform="translate(30,-6)"/>';
+  }
+  function face(c){ /* small head for lists and the collection */
+    return '<rect x="12" y="20" width="96" height="92" rx="40" fill="'+c+'"/>'
+      + '<path d="M60 22c0-8 2-12 4-16" stroke="#3f8f66" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M64 8c5-6 13-6 17-3-3 6-10 8-17 3z" fill="var(--leaf)"/>'
+      + '<ellipse cx="44" cy="62" rx="8" ry="10" fill="var(--face)"/><ellipse cx="76" cy="62" rx="8" ry="10" fill="var(--face)"/>'
+      + '<circle cx="47" cy="58" r="3" fill="#fff"/><circle cx="79" cy="58" r="3" fill="#fff"/>'
+      + '<ellipse cx="32" cy="80" rx="8" ry="5" fill="var(--pink)" opacity=".5"/><ellipse cx="88" cy="80" rx="8" ry="5" fill="var(--pink)" opacity=".5"/>'
+      + '<path d="M53 80q7 7 14 0" stroke="var(--face)" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  }
+
+  var T = {
+    en:{title:"Welcome to Lots of Agents",lead:"Keep several accounts of your AI apps signed in at once. Each one becomes its own app on your PC.",p1:"One Claude install, many accounts: work, personal, a client.",p2:"Give every clone its own name, color and logo.",p3:"Jump between them from anywhere with one shortcut.",cta:"Create your first clone",next:"Next: pick an app",assure:"Takes about a minute. You can change everything later.",
+      steps:["Hello","Pick an app","Make it yours","Shortcut"],
+      hi:["Psst… want a twin?","Hi! More of us = more fun","Ready to make a friend?","Two of me? Yes please!"],
+      names:{main:"I'm Lot, nice to meet you!",purple:"Study buddy here!",green:"Fun-time Lot reporting!"}},
+    pt:{title:"Bem-vindo ao Lots of Agents",lead:"Deixe várias contas dos seus apps de IA conectadas ao mesmo tempo. Cada uma vira um app próprio no seu PC.",p1:"Um Claude instalado, várias contas: trabalho, pessoal, um cliente.",p2:"Dê a cada clone seu próprio nome, cor e logo.",p3:"Troque entre eles de qualquer lugar com um atalho.",cta:"Criar meu primeiro clone",next:"Próximo: escolher o app",assure:"Leva cerca de um minuto. Dá para mudar tudo depois.",
+      steps:["Olá","Escolher app","Personalizar","Atalho"],
+      hi:["Psiu… quer um gêmeo?","Oi! Quanto mais, melhor","Bora fazer um amiguinho?","Dois de mim? Ebaaa!"],
+      names:{main:"Prazer, eu sou o Lot!",purple:"Eu cuido dos estudos!",green:"Hora do lazer comigo!"}}
+  };
+  var lang = (navigator.language||"en").toLowerCase().indexOf("pt") === 0 ? "pt" : "en", step = 0, view = "a";
+  var greet = Math.floor(Math.random() * 4);
+  var colors = ["#5B8DEF","#34C759","#FFB020","#BF5AF2"];
+
+  /* stage */
+  var art = document.getElementById("stageArt");
+  art.innerHTML =
+    '<ellipse cx="170" cy="250" rx="150" ry="9" fill="var(--ink)" opacity=".09"/>'
+    + '<g class="agent" data-who="purple" transform="translate(12,140) scale(.8)"><g class="idle" style="animation-delay:.6s">' + lot("#BF5AF2") + '</g></g>'
+    + '<g class="agent" data-who="green" transform="translate(232,140) scale(.8)"><g class="idle" style="animation-delay:1.2s">' + lot("#34C759") + '</g></g>'
+    + '<g class="agent" data-who="main" transform="translate(98,62) scale(1.22)"><g class="idle">' + lot("#5B8DEF",{wave:true}) + '</g></g>';
+  document.querySelectorAll("[data-mini]").forEach(function(s){ s.innerHTML = face(s.dataset.mini); });
+
+  var bubble = document.getElementById("bubble");
+  function say(t){ bubble.textContent = t; bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop"); }
+  art.querySelectorAll(".agent").forEach(function(a){
+    a.addEventListener("mouseenter", function(){ say(T[lang].names[a.dataset.who]); });
+    a.addEventListener("mouseleave", function(){ say(T[lang].hi[greet]); });
+    a.addEventListener("click", function(){ a.classList.add("poke"); setTimeout(function(){ a.classList.remove("poke"); }, 700); });
+  });
+
+  /* journey A: footprints */
+  var XS = [60, 270, 470, 668];
+  function buildA(){
+    var s = '<path class="path" d="M60 40 C150 10, 190 62, 270 40 S390 12, 470 40 S600 66, 668 40"/>';
+    var prints = [[100,26],[130,24],[160,30],[190,40],[220,44],[300,30],[330,24],[360,24],[390,30],[420,38],[505,48],[535,52],[565,50],[600,46],[630,42]];
+    prints.forEach(function(p,i){ var seg = p[0] < 270 ? 0 : p[0] < 470 ? 1 : 2;
+      s += '<ellipse class="print" data-seg="'+seg+'" cx="'+p[0]+'" cy="'+(p[1]+(i%2?4:-4))+'" rx="3.4" ry="5" transform="rotate(70 '+p[0]+' '+p[1]+')"/>'; });
+    XS.forEach(function(x,i){ s += '<ellipse class="stone" data-i="'+i+'" cx="'+x+'" cy="44" rx="22" ry="9"/>'; });
+    s += '<g class="walker" id="aWalker"><g transform="translate(-22,-10) scale(.38)">' + lot("#5B8DEF") + '</g></g>';
+    document.getElementById("jaSvg").innerHTML = s;
+  }
+  /* journey B: string lights */
+  function buildB(){
+    var s = '<path class="wire" d="M20 8 Q 165 40 270 14 Q 370 -2 470 14 Q 570 34 708 8"/>';
+    XS.forEach(function(x,i){
+      var y = [26,14,16,24][i];
+      s += '<g class="bulb" data-i="'+i+'"><circle class="glow" cx="'+x+'" cy="'+(y+26)+'" r="24"/><rect class="cap" x="'+(x-5)+'" y="'+y+'" width="10" height="9" rx="2"/>'
+        + '<path class="glass" d="M'+x+' '+(y+9)+'c-11 0-15 10-11 19 2 5 6 8 6 13h10c0-5 4-8 6-13 4-9 0-19-11-19z"/></g>';
+    });
+    document.getElementById("jbSvg").innerHTML = s;
+  }
+  /* journey C: friends collection */
+  function buildC(){
+    var h = "";
+    for (var i = 0; i < 4; i++) h += '<button class="slot" data-i="'+i+'"><span class="ring"><svg viewBox="0 0 120 120">'+face(colors[i])+'</svg></span><span class="lbl"></span></button>';
+    document.getElementById("jcSlots").innerHTML = h;
+    document.querySelectorAll("#jcSlots .slot").forEach(function(b){ b.addEventListener("click", function(){ go(+b.dataset.i); }); });
+  }
+
+  function go(n){
+    step = Math.max(0, Math.min(3, n));
+    /* A */
+    document.querySelectorAll(".j-a .stone").forEach(function(st,i){ st.classList.toggle("done", i < step); });
+    document.querySelectorAll(".j-a .print").forEach(function(p){ p.classList.toggle("on", +p.dataset.seg < step); });
+    var w = document.getElementById("aWalker"); if (w) w.setAttribute("style", "transform:translate(" + XS[step] + "px,0px)");
+    /* B */
+    document.querySelectorAll(".j-b .bulb").forEach(function(b,i){ b.classList.toggle("lit", i <= step); b.classList.toggle("now", i === step); });
+    /* C */
+    document.querySelectorAll("#jcSlots .slot").forEach(function(b,i){ b.classList.toggle("done", i < step); b.classList.toggle("now", i === step); b.querySelector(".lbl").textContent = T[lang].steps[i]; });
+    /* labels for A and B */
+    var lab = document.getElementById("jlabel");
+    lab.style.display = view === "c" ? "none" : "flex";
+    lab.innerHTML = T[lang].steps.map(function(t,i){ return '<span class="'+(i < step ? "done" : i === step ? "now" : "")+'">'+t+'</span>'; }).join("");
+    document.querySelector("#cta span").textContent = step === 0 ? T[lang].cta : T[lang].next;
+  }
+  function setLang(l){
+    lang = l;
+    document.querySelectorAll("[data-i]").forEach(function(el){ if (T[l][el.dataset.i]) el.textContent = T[l][el.dataset.i]; });
+    document.querySelectorAll(".lang [role=radio]").forEach(function(b){ b.setAttribute("aria-checked", String(b.dataset.l === l)); });
+    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    say(T[l].hi[greet]); go(step);
+  }
+  buildA(); buildB(); buildC();
+  document.querySelectorAll(".j-a .stone, .j-b .bulb").forEach(function(el){ el.style.cursor = "pointer"; el.addEventListener("click", function(){ go(+el.dataset.i); }); });
+  document.getElementById("cta").addEventListener("click", function(){ go(step === 3 ? 0 : step + 1); });
+  document.querySelectorAll(".pick button").forEach(function(b){ b.addEventListener("click", function(){
+    view = b.dataset.v; document.getElementById("journey").dataset.v = view;
+    document.querySelectorAll(".pick button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); go(step); }); });
+  document.querySelectorAll(".lang [role=radio]").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.dataset.l); }); });
+  document.querySelectorAll("#tseg button").forEach(function(b){ b.addEventListener("click", function(){
+    if (b.dataset.t) document.documentElement.setAttribute("data-theme", b.dataset.t); else document.documentElement.removeAttribute("data-theme");
+    document.querySelectorAll("#tseg button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); }); });
+  setLang(lang);
+  var h = (location.hash || "").slice(1, 2); if (h === "b" || h === "c") document.querySelector('.pick button[data-v="' + h + '"]').click();
+  var sd = (location.hash || "").match(/[0-9]/); if (sd) go(+sd[0]);
+})();
+</script>
