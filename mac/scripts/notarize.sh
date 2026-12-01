@@ -24,7 +24,7 @@ fi
 ./scripts/build-app.sh
 
 APP="dist/AgentDock.app"
-ZIP="dist/Lots-of-Agents-notarize.zip"
+ZIP="dist/AgentDock-notarize.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
@@ -34,6 +34,7 @@ xcrun stapler staple "$APP"
 spctl --assess --type execute -v "$APP"
 
 ./scripts/make-dmg.sh
-DMG="dist/Lots-of-Agents-1.0.0.dmg"
+VERSION="$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")"
+DMG="dist/AgentDock-${VERSION}.dmg"
 xcrun stapler staple "$DMG"
 echo "Stapled $DMG — this is the public download."

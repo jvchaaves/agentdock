@@ -27,13 +27,13 @@ export NOTARY_PROFILE="agentdock"
 ./scripts/notarize.sh
 ```
 
-That signs with hardened runtime, submits via `notarytool`, staples the app, builds `dist/Lots-of-Agents-1.0.0.dmg`, and staples the DMG.
+That signs with hardened runtime, submits via `notarytool`, staples the app, builds `dist/AgentDock-<version>.dmg`, and staples the DMG.
 
 Confirm:
 
 ```bash
 spctl --assess --type execute -v "dist/AgentDock.app"
-spctl --assess --type open --context context:primary-signature -v "dist/Lots-of-Agents-1.0.0.dmg"
+spctl --assess --type open --context context:primary-signature -v "dist/AgentDock-<version>.dmg"
 ```
 
 Attach the stapled DMG to GitHub Releases **v1.0.0**. That is the only artifact strangers should download.
