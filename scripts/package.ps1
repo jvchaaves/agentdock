@@ -64,4 +64,9 @@ Dê dois cliques em "Uninstall AgentDock.cmd". Os logins e conversas dos clones 
 $zip = Join-Path $repo "dist\AgentDock-Setup-$version.zip"
 Remove-Item $zip -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
+# The bare exe is also a release asset: it installs itself (double-click, or winget runs
+# "AgentDock-<version>.exe --install --silent").
+$bare = Join-Path $repo "dist\AgentDock-$version.exe"
+Copy-Item $exe $bare -Force
 Write-Host "Package: $zip"
+Write-Host "Installer: $bare"

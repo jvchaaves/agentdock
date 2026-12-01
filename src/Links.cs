@@ -124,6 +124,20 @@ namespace AgentDock
             SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // SHCNE_ASSOCCHANGED
         }
 
+        /// <summary>Removes everything Register wrote (used by the uninstaller).</summary>
+        public static void Unregister()
+        {
+            using (var ra = Registry.CurrentUser.OpenSubKey(@"Software\RegisteredApplications", true))
+                if (ra != null)
+                    foreach (var name in ra.GetValueNames())
+                        if (name == "AgentDock" || name.StartsWith("AgentDock.")) ra.DeleteValue(name, false);
+            using (var cls = Registry.CurrentUser.OpenSubKey(@"Software\Classes", true))
+                foreach (var sub in cls.GetSubKeyNames())
+                    if (sub == ProgId || sub.StartsWith(ProgId + ".")) cls.DeleteSubKeyTree(sub, false);
+            Registry.CurrentUser.DeleteSubKeyTree(@"Software\AgentDock", false);
+            SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+        }
+
         /// <summary>Opens Settings > Default apps (fallback for the activation card).</summary>
         public static void OpenDefaultsPage()
         {

@@ -10,8 +10,8 @@ using System.Reflection;
 [assembly: AssemblyDescription("Run several signed-in copies of your AI apps")]
 [assembly: AssemblyCompany("AgentDock contributors")]
 [assembly: AssemblyCopyright("MIT License. Based on lots_of_agents by Carl Lippert.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace AgentDock
 {
@@ -33,6 +33,27 @@ namespace AgentDock
         static int Main(string[] args)
         {
             bool background = args.Length > 0 && args[0] == "--background";
+            // Self-install (winget, or a double-click on the downloaded exe) and uninstall.
+            if (args.Length > 0 && (args[0] == "--install" || args[0] == "--uninstall"))
+            {
+                try
+                {
+                    return args[0] == "--install"
+                        ? Setup.Install(args.Contains("--silent"))
+                        : Setup.Uninstall(args.Contains("--silent"), args.Contains("--delete-clones"));
+                }
+                catch (Exception ex)
+                {
+                    if (!args.Contains("--silent")) MessageBox.Show(ex.Message, "AgentDock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return 1;
+                }
+            }
+            if (args.Length == 0 && !Setup.IsInstalledCopy)
+            {
+                try { Setup.InstallFromDownload(); }
+                catch (Exception ex) { MessageBox.Show(ex.Message, "AgentDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); return 1; }
+                return 0;
+            }
             if (args.Length > 0 && args[0] == "--onboarding")
             {
                 // Preview the onboarding on its own (start at step N with "--onboarding N").

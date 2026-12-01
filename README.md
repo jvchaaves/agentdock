@@ -105,8 +105,9 @@ Tried Cursor, VS Code or Windsurf? Please open an issue and tell us how it went.
 
 ## Install
 
-**Download (easiest):** get `AgentDock-Setup-x.y.z.zip` from [Releases](../../releases/latest), extract it
-and double-click **Install AgentDock.cmd**. Windows 10 or 11, no admin rights.
+**Download (easiest):** get `AgentDock-x.y.z.exe` from [Releases](../../releases/latest) and double-click it.
+It installs itself for your user (no admin rights), shows up in *Settings > Apps > Installed apps* and opens
+the onboarding. Windows 10 or 11. (The `AgentDock-Setup-x.y.z.zip` there does the same with scripts.)
 
 > **"Windows protected your PC"?** AgentDock isn't code-signed yet, so SmartScreen doesn't know it.
 > Click **More info → Run anyway**. Everything it does is in this repository; you can also build it
@@ -237,9 +238,11 @@ Every push to `main` and every pull request also builds, and keeps the zip as a 
 
 ## Uninstall
 
+**Settings > Apps > Installed apps > AgentDock > Uninstall**, or from a terminal:
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1                # keeps clone data
-powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -DeleteClones  # also deletes logins and chats
+& "$env:LOCALAPPDATA\AgentDock\app\AgentDock.exe" --uninstall                    # keeps clone data
+& "$env:LOCALAPPDATA\AgentDock\app\AgentDock.exe" --uninstall --delete-clones    # also deletes logins and chats
 ```
 
 Removes the app, shortcuts, sign-in handler and startup entry. Claude, ChatGPT and Cursor stay installed.

@@ -87,7 +87,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: AgentDock-Setup
-          path: dist/AgentDock-Setup-*.zip
+          path: |
+            dist/AgentDock-Setup-*.zip
+            dist/AgentDock-[0-9]*.exe
           if-no-files-found: error
 
       - name: Publish the release
@@ -98,6 +100,7 @@ jobs:
         run: |
           $tag = '${{ github.ref_name }}'
           $zip = Get-ChildItem dist/AgentDock-Setup-*.zip | Select-Object -First 1
+          $exe = Get-ChildItem dist/AgentDock-[0-9]*.exe | Select-Object -First 1   # self-installing exe (winget uses it)
           $signed = '${{ steps.unsigned.outcome }}' -eq 'success'
           # The download page has to say how the binaries are signed (SignPath program rule).
           $note = if ($signed) {
@@ -108,7 +111,7 @@ jobs:
           $note += "`n`nSee the [code signing policy](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING.md)."
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $zip.FullName --clobber
+            gh release upload $tag $zip.FullName $exe.FullName --clobber
           } else {
-            gh release create $tag $zip.FullName --title "AgentDock $($tag.TrimStart('v'))" --generate-notes --notes $note
+            gh release create $tag $zip.FullName $exe.FullName --title "AgentDock $($tag.TrimStart('v'))" --generate-notes --notes $note
           }
