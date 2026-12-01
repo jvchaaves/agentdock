@@ -21,7 +21,9 @@ if [ -z "${NOTARY_PROFILE:-}" ]; then
   echo "error: NOTARY_PROFILE is not set (notarytool keychain profile name)." >&2
   exit 1
 fi
-if ! security find-identity -v -p codesigning | grep -Fq "\"$CODESIGN_IDENTITY\""; then
+# Name or SHA-1 hash. Use the hash when two certificates share the same name (codesign refuses an
+# ambiguous name).
+if ! security find-identity -v -p codesigning | grep -Fq -e "\"$CODESIGN_IDENTITY\"" -e " $CODESIGN_IDENTITY "; then
   echo "error: no valid signing identity named \"$CODESIGN_IDENTITY\" in the keychain." >&2
   exit 1
 fi
