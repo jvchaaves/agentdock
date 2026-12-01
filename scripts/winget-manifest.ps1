@@ -1,4 +1,4 @@
-# Writes the winget manifests for a release into winget\manifests\j\jvchaaves\AgentDock\<version>\
+﻿# Writes the winget manifests for a release into winget\manifests\j\jvchaaves\AgentDock\<version>\
 # (the same folder layout as the microsoft/winget-pkgs repository, ready for a pull request there).
 #
 #   .\scripts\winget-manifest.ps1 -Version 1.0.1          hash of the published release asset
@@ -24,7 +24,7 @@ $out = Join-Path $repo "winget\manifests\j\jvchaaves\AgentDock\$Version"
 # The \\?\ prefix lets .NET write past the old 260-character path limit (deep checkout folders).
 $lp = '\\?\' + [IO.Path]::GetFullPath($out) + '\'
 [IO.Directory]::CreateDirectory($lp) | Out-Null
-$schema = '1.9.0'
+$schema = '1.28.0'
 $enc = New-Object Text.UTF8Encoding $false
 
 [IO.File]::WriteAllText("$lp$id.yaml", @"
