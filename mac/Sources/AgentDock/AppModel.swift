@@ -62,6 +62,26 @@ final class AppModel: ObservableObject {
 
     func refreshLive() {
         liveIDs = RunningCloneDetector.runningProfileIDs(profiles: profiles, store: store)
+        applyPendingRebuilds()
+    }
+
+    /// Clones edited while open. Their app is rebuilt (renamed, new icon) as soon as they quit.
+    private var pendingRebuild: Set<UUID> = []
+
+    /// The running copy of a clone, if any (matched by bundle ID, so it survives a rename).
+    private func runningApp(_ p: Profile) -> NSRunningApplication? {
+        NSRunningApplication.runningApplications(withBundleIdentifier: p.wrapperBundleIdentifier)
+            .first { $0.processIdentifier != getpid() && !$0.isTerminated }
+    }
+
+    private func applyPendingRebuilds() {
+        for id in pendingRebuild {
+            guard let p = profiles.first(where: { $0.id == id }), runningApp(p) == nil else { continue }
+            pendingRebuild.remove(id)
+            do { try installSupport(for: p) } catch {
+                NSLog("AgentDock: rebuilding \(p.wrapperFileName) failed: \(error.localizedDescription)")
+            }
+        }
     }
 
     func isOpen(_ p: Profile) -> Bool { liveIDs.contains(p.id) }
@@ -103,13 +123,10 @@ final class AppModel: ObservableObject {
 
     func save(_ profile: Profile) {
         do {
-            let previous = store.profile(id: profile.id)
             try store.update(profile)
+            // A rename builds the app under the new name and removes the old one (see
+            // installSupport); while the clone is open both wait until it quits.
             try installSupport(for: profile)
-            if let previous, previous.wrapperFileName != profile.wrapperFileName {
-                try wrappers.remove(profile: previous)
-                removeDesktopLink(previous)
-            }
             changed()
         } catch {
             errorMessage = error.localizedDescription
@@ -131,6 +148,17 @@ final class AppModel: ObservableObject {
 
     func open(_ profile: Profile) {
         guard let recipe = RecipeRegistry.recipe(id: profile.recipeID) else { return }
+        // Already open (maybe under its old name, with a rename pending): bring that copy forward.
+        if let running = runningApp(profile), let url = running.bundleURL,
+           FileManager.default.fileExists(atPath: url.path) {
+            let config = NSWorkspace.OpenConfiguration()
+            config.activates = true
+            NSWorkspace.shared.openApplication(at: url, configuration: config) { _, error in
+                if let error { NSLog("AgentDock: focusing \(profile.wrapperFileName) failed: \(error.localizedDescription)") }
+            }
+            CloneUsage.record(profile.id)
+            return
+        }
         do {
             try installSupport(for: profile)
             try launcher.launch(profile, store: store, recipe: recipe, status: status(for: profile.recipeID))
@@ -158,10 +186,36 @@ final class AppModel: ObservableObject {
     // MARK: clone app bundles
 
     func installSupport(for profile: Profile) throws {
+        // Never rebuild, rename or remove the app of a running clone: the process would keep
+        // running from a deleted path and a second copy could start beside it.
+        if runningApp(profile) != nil {
+            pendingRebuild.insert(profile.id)
+            return
+        }
         guard let binary = WrapperAppBuilder.locateLauncherBinary() else { return }
         let image = icon(for: profile, size: 1024)
         _ = try wrappers.install(profile: profile, store: store, launcherBinary: binary, iconImage: image)
+        removeOutdatedApps(of: profile)
         syncDesktopLink(profile)
+    }
+
+    /// After a rename: the clone's app (and Desktop link) under its previous name.
+    private func removeOutdatedApps(of profile: Profile) {
+        let fm = FileManager.default
+        let current = wrappers.wrapperURL(for: profile).standardizedFileURL
+        let dir = AgentDockPaths.wrappersDirectory(fileManager: fm)
+        guard let apps = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+        for app in apps where app.pathExtension == "app" && app.standardizedFileURL.path != current.path {
+            let info = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist"))
+            let owner = (info?["AgentDockProfileID"] ?? info?["TwoCursorsProfileID"]) as? String
+            guard owner == profile.id.uuidString else { continue }
+            try? fm.removeItem(at: app)
+            let link = fm.homeDirectoryForCurrentUser.appendingPathComponent("Desktop").appendingPathComponent(app.lastPathComponent)
+            if let target = try? fm.destinationOfSymbolicLink(atPath: link.path),
+               URL(fileURLWithPath: target).standardizedFileURL.path == app.standardizedFileURL.path {
+                try? fm.removeItem(at: link)
+            }
+        }
     }
 
     private func desktopLinkURL(_ p: Profile) -> URL {
@@ -190,7 +244,9 @@ final class AppModel: ObservableObject {
     /// Rebuild clone apps made by an older version so they pick up launcher fixes.
     private func refreshStaleWrappers() {
         guard let binary = WrapperAppBuilder.locateLauncherBinary() else { return }
-        for profile in profiles where wrappers.needsRefresh(profile: profile, launcherBinary: binary) {
+        // Also catches a rename saved while the clone was open and AgentDock quit before it did.
+        for profile in profiles where wrappers.needsRefresh(profile: profile, launcherBinary: binary)
+            || !FileManager.default.fileExists(atPath: wrappers.wrapperURL(for: profile).path) {
             do { try installSupport(for: profile) } catch {
                 NSLog("AgentDock: refreshing \(profile.wrapperFileName) failed: \(error.localizedDescription)")
             }
