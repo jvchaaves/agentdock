@@ -84,7 +84,7 @@ and double-click **Install AgentDock.cmd**. Windows 10 or 11, no admin rights.
 no Visual Studio, .NET SDK or admin rights involved.
 
 ```powershell
-git clone https://github.com/<owner>/agentdock.git
+git clone https://github.com/jvchaaves/agentdock.git
 cd agentdock
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ```

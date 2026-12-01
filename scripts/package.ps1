@@ -38,7 +38,7 @@ INSTALL
 2. Double-click "Install AgentDock.cmd". No admin rights needed.
 3. Windows may show "Windows protected your PC" (SmartScreen). AgentDock isn't code-signed yet,
    so Windows doesn't know it. Click "More info" > "Run anyway". The source code is public:
-   https://github.com/<owner>/agentdock
+   https://github.com/jvchaaves/agentdock
 
 UNINSTALL
 Double-click "Uninstall AgentDock.cmd". Your clones' logins and chats are kept.
@@ -53,7 +53,7 @@ INSTALAR
 2. Dê dois cliques em "Install AgentDock.cmd". Não precisa de administrador.
 3. O Windows pode mostrar "O Windows protegeu o computador" (SmartScreen). O AgentDock ainda
    não tem assinatura digital, então o Windows não o conhece. Clique em "Mais informações" >
-   "Executar assim mesmo". O código é aberto: https://github.com/<owner>/agentdock
+   "Executar assim mesmo". O código é aberto: https://github.com/jvchaaves/agentdock
 
 DESINSTALAR
 Dê dois cliques em "Uninstall AgentDock.cmd". Os logins e conversas dos clones ficam guardados.

@@ -487,19 +487,15 @@ Portar os *tokens* do `Ui.cs → Theme.Init` para `Theme.swift` (seguindo
 | `dot` | `#ebe5da` | `#34302b` |
 
 - **Papel pontilhado:** padrão de 18 pt com ponto de raio 1,2 (`Canvas` ou `ImagePaint` de um tile).
-- **Sombra de caneta:** um retângulo `pen` deslocado 3–5 pt para baixo/direita atrás de cartões e
-  botões; borda de 2 pt; raio 12–16. `PenButton`: hover sobe 1 pt, pressionado desce 2 pt, solta com
-  mola (igual `Ui.Cta`).
-- **Marcas de tinta, sem estrelinhas:** `InkFx.marks` (traços curtos radiais de 3,2 pt com ponta
-  redonda, os "\ | /" da arte do espião), `glyphs` ("?", "!", "oi!" na fonte de mão), `glint`
-  (reflexo nos óculos), `ring`. A `Burst` do Windows usa confete colorido; no Mac sugiro trocar por
-  **respingos/traços de tinta** nas cores da paleta, para ficar mais adulto (decidir com o design e
-  depois alinhar o Windows).
-- **Tipografia:** o Windows usa Segoe UI Variable, Ink Free e Cascadia Mono. No Mac: SF Pro (sistema)
-  para texto e títulos, SF Mono para as teclas e, para a fonte de mão, **embutir uma fonte OFL**
-  (ex.: Caveat ou Kalam) via `CTFontManagerRegisterFontsForURL`. Evitar Chalkboard/Marker Felt, que
-  ficam infantis. Vale usar a mesma fonte no Windows depois, para os dois ficarem iguais.
-- Mascotes: hoje são PNG. Para nitidez no Retina, exportar 2× (≥ 2× o maior tamanho de tela:
+- **Visual limpo (decidido depois deste plano, já aplicado no Windows):** nada de sombra dura de
+  caneta, contorno preto, rótulos inclinados ou fonte manuscrita. Botões lisos com raio 12
+  (primário com cor de destaque, secundário cinza suave), cartões com linha fina de 1 pt, sombras
+  suaves só em janelas flutuantes, cinzas neutros. O mascote continua no estilo de caneta; o resto da
+  interface não. Ver `Theme`/`Ui` em `src/Ui.cs` (cores claras e escuras).
+- **Marcas de tinta, sem estrelinhas:** `InkFx.marks` (traços curtos radiais, os "\ | /" da arte do
+  espião), `glint` (reflexo nos óculos). A comemoração usa o mesmo confete discreto do Windows.
+- **Tipografia:** SF Pro para texto e títulos (pesos Regular/Medium/Semibold, sem ExtraBold) e SF Mono
+  para as teclas. Sem fonte de mão.- Mascotes: hoje são PNG. Para nitidez no Retina, exportar 2× (≥ 2× o maior tamanho de tela:
   rostos 336 px, poses 500 px) ou, melhor, PDF vetorial a partir das fontes do Canva.
 
 ### 5.4 Movimento (estilo transitions.dev)
@@ -600,7 +596,7 @@ M3 e M4 podem andar em paralelo com o M2.
 | Gatekeeper/AMFI em versões novas do macOS rejeitar cópias re-assinadas ad-hoc | clones param de abrir | testar no macOS 26 no M0; acompanhar o upstream |
 | Atalho já usado por outro app | atalho "não funciona" | `KeyboardShortcuts` avisa conflitos; mensagem no item da barra de menus, como o balão do Windows |
 | Logos oficiais (marcas registradas) | questão legal | usar só para identificar o app, sem sugerir parceria; manter "não afiliado" |
-| Fonte de mão embutida | licença | só fontes OFL |
+| (removido: sem fonte de mão) | | |
 | Bundle IDs/esquemas de VS Code, Windsurf, Devin, Grok mudarem | receita não acha o app | detectar por nome também; manter a lista fácil de atualizar |
 
 ---
@@ -678,3 +674,31 @@ Atualização e robustez
 4. Se o ChatGPT/Codex desktop usa `codex://` ou um retorno por `localhost`.
 5. Se o Apple Event com o link sobrevive ao `execve` do launcher quando o clone está fechado.
 6. Bundle IDs atuais de VS Code, Windsurf/Devin Desktop e se o Grok Bot ainda usa `sand://`.
+
+## 11. Atualizações depois deste plano (dezembro de 2026)
+
+O Windows ganhou coisas que o Mac também deve ter. Encaixe em cada marco:
+
+| Novo no Windows | Onde entra no Mac | Notas |
+|---|---|---|
+| Visual limpo (seção 5) | M2, base de design | Substitui a "sombra de caneta" e a fonte de mão. |
+| Aviso "Login entregue ao Claude Work ✓" | M6, login | No Mac, `UNUserNotificationCenter` ou um painel próprio discreto no canto. |
+| Atalho próprio por clone (ex.: ⌃⇧1) | M3, menu bar + atalhos | Mesmo `KeyboardShortcuts`, um nome por clone; avisar conflito com o atalho do seletor e entre clones. |
+| Seletor: mais usados no topo, "Claude · Work", ponto verde nos abertos | M3, seletor | Contagem de uso em `usage.json`; abertos via `NSWorkspace.runningApplications` pelo bundle ID do clone (sem varrer processos). |
+| Ativar o login dentro do onboarding | M4/M6 | Último painel do onboarding, não uma janela à parte. |
+| Trilha de pegadas mais baixa (92 pt) | M4 | |
+| Transição ao trocar de clone no gerenciador | M5 | Desliza na direção da mudança + "pulo" do ícone. |
+| `CLAUDE_USER_DATA_DIR` isola o Claude sem trocar a pasta de dados do sistema | M0 (teste) | No Windows isso evitou que o navegador do login abrisse num perfil vazio. No Mac, confirmar se o clone em `.app` próprio já evita isso; se o original passar `HOME`/variáveis ao navegador, aplicar a mesma ideia. |
+| ChatGPT faz login por fluxo local, sem link `codex://` | M0/M6 | Não precisa de roteamento de link para o ChatGPT. Confirmar no Mac. |
+| Instalador que percebe a "caixa" de apps da Store | não se aplica | Específico do Windows. |
+
+### Sem Mac à mão
+
+- **Compilar e rodar testes:** GitHub Actions tem máquinas macOS; dá para compilar, rodar os testes
+  automáticos e gerar o `.app`/`.dmg` sem ter um Mac.
+- **Testar de verdade (login, Dock, atalhos):** precisa de tela. Opções: um Mac emprestado por 1–2 dias
+  para o M0, ou um Mac alugado na nuvem por hora (pesquisar preço na hora de contratar).
+- **Assinar e notarizar o `.app`:** exige conta paga no Apple Developer Program. Sem isso o macOS
+  bloqueia o app baixado ("não é possível verificar o desenvolvedor") e o usuário precisa liberar em
+  Ajustes > Privacidade e Segurança. Dá para lançar a primeira versão assim, avisando no README, como
+  fizemos com o SmartScreen no Windows.
