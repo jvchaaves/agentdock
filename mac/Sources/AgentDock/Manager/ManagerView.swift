@@ -141,7 +141,8 @@ struct ManagerView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(p.wrapperDisplayName).font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text("\(RecipeRegistry.recipe(id: p.recipeID)?.displayName ?? "") · " + (model.isOpen(p) ? L("open now", "aberto agora") : L("closed", "fechado"))
-                         + " · " + L("created ", "criado em ") + p.createdAt.formatted(date: .abbreviated, time: .omitted))
+                         + " · " + L("created ", "criado em ") + p.createdAt.formatted(.dateTime.day().month(.abbreviated).year()
+                            .locale(Locale(identifier: settingsStore.settings.isPortuguese ? "pt_BR" : "en_US"))))
                         .font(.system(size: 12.5)).foregroundStyle(Theme.muted)
                     HStack(spacing: 10) {
                         Button(model.isOpen(p) ? L("Show", "Mostrar") : L("Open", "Abrir")) { model.open(p) }.buttonStyle(PrimaryButton())
