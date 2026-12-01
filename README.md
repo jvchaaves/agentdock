@@ -219,6 +219,12 @@ Removes the app, shortcuts, sign-in handler and startup entry. Claude, ChatGPT a
 
 Runs only on your PC. No network calls, no analytics, no accounts.
 
+## Code signing policy
+
+Releases aren't code-signed yet; AgentDock has applied to the SignPath Foundation program. Once approved:
+*Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).*
+Roles, what gets signed, privacy and system changes: see [CODE_SIGNING.md](CODE_SIGNING.md).
+
 ## Credits
 
 - [**lots_of_agents**](https://github.com/carllippert/lots_of_agents) by Carl Lippert: the original idea and
