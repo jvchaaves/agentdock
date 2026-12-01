@@ -230,7 +230,7 @@ enum AgentDockTests {
     /// Look, black & white and badge are stored; old catalogs (no look/mono) still load.
     static func iconLooks() {
         do {
-            let old = Data(#"{"tintHex":"#FF453A","badge":"W","showsBadge":true}"#.utf8)
+            let old = Data(##"{"tintHex":"#FF453A","badge":"W","showsBadge":true}"##.utf8)
             let spec = try JSONDecoder().decode(IconSpec.self, from: old)
             check(spec.look == .app && spec.mono == false, "old icon spec defaults to app look, color")
             var s = IconSpec(tintHex: "#34C759", badge: "P", look: .letter, mono: true)
