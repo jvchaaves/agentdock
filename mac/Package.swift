@@ -1,0 +1,49 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "AgentDock",
+    platforms: [
+        .macOS(.v14),
+    ],
+    products: [
+        .executable(name: "AgentDock", targets: ["AgentDock"]),
+        .executable(name: "AgentDockLauncher", targets: ["AgentDockLauncher"]),
+        .executable(name: "AgentDockTests", targets: ["AgentDockTests"]),
+        .library(name: "AgentDockCore", targets: ["AgentDockCore"]),
+    ],
+    targets: [
+        .target(
+            name: "AgentDockCore",
+            linkerSettings: [
+                .linkedFramework("AppKit"),
+                .linkedFramework("CoreGraphics"),
+            ]
+        ),
+        .executableTarget(
+            name: "AgentDock",
+            dependencies: ["AgentDockCore"],
+            resources: [
+                .process("Resources"),
+            ],
+            linkerSettings: [
+                .linkedFramework("AppKit"),
+                .linkedFramework("SwiftUI"),
+            ]
+        ),
+        .executableTarget(
+            name: "AgentDockLauncher",
+            dependencies: ["AgentDockCore"],
+            linkerSettings: [
+                .linkedFramework("AppKit"),
+            ]
+        ),
+        .executableTarget(
+            name: "AgentDockTests",
+            dependencies: ["AgentDockCore"],
+            linkerSettings: [
+                .linkedFramework("AppKit"),
+            ]
+        ),
+    ]
+)

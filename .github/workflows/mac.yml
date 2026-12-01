@@ -1,0 +1,41 @@
+# Builds the macOS version (mac/, SwiftPM) on GitHub's Mac machines: compiles, runs the test
+# executable and assembles an unsigned AgentDock.app, kept as a workflow artifact.
+name: macOS build
+
+on:
+  push:
+    branches: [main]
+    paths: ['mac/**', '.github/workflows/mac.yml']
+  pull_request:
+    paths: ['mac/**', '.github/workflows/mac.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: swift --version && sw_vers
+
+      - name: Build
+        run: swift build -c release
+
+      - name: Tests
+        run: swift run -c release AgentDockTests
+
+      - name: App bundle (unsigned, Apple Silicon)
+        run: |
+          ARM64_ONLY=1 ./scripts/build-app.sh
+          ditto -c -k --keepParent dist/AgentDock.app dist/AgentDock-mac.zip
+
+      - name: Keep the app
+        uses: actions/upload-artifact@v7
+        with:
+          name: AgentDock-mac
+          path: mac/dist/AgentDock-mac.zip
+          if-no-files-found: error
