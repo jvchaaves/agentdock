@@ -1,0 +1,67 @@
+# Builds AgentDock on GitHub's Windows machines.
+#   push / pull request  -> compile + package, keep the zip as a workflow artifact (checks it builds)
+#   tag v1.2.3           -> same, then publish it as the GitHub Release "AgentDock 1.2.3"
+#   manual run           -> same as a push (Actions tab > "Build and release" > Run workflow)
+#
+# Release binaries come only from this workflow, built from the tagged commit. That is also what
+# the SignPath Foundation requires for free code signing (see docs/signing-plan.md); the signing
+# step goes where marked below once the project is approved.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create the release and upload the zip
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and package
+        shell: pwsh
+        run: ./scripts/package.ps1
+
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'.TrimStart('v')
+          $exe = (Get-Item dist/AgentDock.exe).VersionInfo.FileVersion -replace '\.0$', ''
+          if ($tag -ne $exe) {
+            throw "Tag v$tag doesn't match AgentDock.exe $exe. Update AssemblyVersion/AssemblyFileVersion in src/Program.cs."
+          }
+
+      # --- Code signing (SignPath) goes here, once approved -----------------------------------
+      # 1. upload dist/AgentDock.exe as an artifact, 2. signpath/github-action-submit-signing-request
+      #    with the SIGNPATH_API_TOKEN secret, 3. replace dist/AgentDock.exe with the signed one and
+      #    run ./scripts/package.ps1 -NoBuild to re-zip it. See docs/signing-plan.md.
+      # -----------------------------------------------------------------------------------------
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgentDock-Setup
+          path: dist/AgentDock-Setup-*.zip
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $zip = Get-ChildItem dist/AgentDock-Setup-*.zip | Select-Object -First 1
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zip.FullName --clobber
+          } else {
+            gh release create $tag $zip.FullName --title "AgentDock $($tag.TrimStart('v'))" --generate-notes
+          }

@@ -4,9 +4,11 @@
 #   Uninstall AgentDock.cmd
 #   install.ps1 / uninstall.ps1 / outside.ps1
 #   README.txt             short instructions (EN + PT-BR), incl. the SmartScreen note
+#   -NoBuild: zip the existing dist\AgentDock.exe (e.g. after it was code-signed)
+param([switch] $NoBuild)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-& (Join-Path $PSScriptRoot 'build.ps1')
+if (-not $NoBuild) { & (Join-Path $PSScriptRoot 'build.ps1') }
 $exe = Join-Path $repo 'dist\AgentDock.exe'
 $version = (Get-Item $exe).VersionInfo.FileVersion -replace '\.0$', ''
 

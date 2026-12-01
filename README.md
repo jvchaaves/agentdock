@@ -195,6 +195,17 @@ opens inherits it, and changing it made the browser start on a blank profile dur
   planned.
 </details>
 
+## Releasing a new version
+
+Releases are built by GitHub Actions ([.github/workflows/release.yml](.github/workflows/release.yml)) from the
+tagged commit, never from a local machine:
+
+1. Bump `AssemblyVersion` and `AssemblyFileVersion` in [src/Program.cs](src/Program.cs) (e.g. `1.0.1.0`) and commit.
+2. Tag and push: `git tag v1.0.1` then `git push origin v1.0.1`.
+3. The workflow builds, checks the tag matches the app version, and publishes **AgentDock 1.0.1** with the zip.
+
+Every push to `main` and every pull request also builds, and keeps the zip as a workflow artifact.
+
 ## Uninstall
 
 ```powershell
