@@ -702,3 +702,10 @@ O Windows ganhou coisas que o Mac também deve ter. Encaixe em cada marco:
   bloqueia o app baixado ("não é possível verificar o desenvolvedor") e o usuário precisa liberar em
   Ajustes > Privacidade e Segurança. Dá para lançar a primeira versão assim, avisando no README, como
   fizemos com o SmartScreen no Windows.
+## 12. Andamento
+
+| Marco | Situação |
+|---|---|
+| M0 Spike num Mac real | **Pendente** (precisa de um Mac com tela; ver seção 10) |
+| M1 Renomear e migrar | **Feito** (dezembro de 2026): código em `mac/`, alvos/bundle IDs/pastas renomeados, migração da pasta `LotsOfAgents` com os bundle IDs antigos preservados, fallback das chaves `TwoCursors*`. Compila e passa nos testes no macOS 26 / Swift 6.3 pelo GitHub Actions (`.github/workflows/mac.yml`), que também gera um `AgentDock.app` sem assinatura. |
+| M2–M8 | A fazer. M2 (núcleo) e M3 (base de design) não dependem do M0 e podem começar já. |
