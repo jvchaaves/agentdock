@@ -24,11 +24,16 @@ let package = Package(
             name: "AgentDock",
             dependencies: ["AgentDockCore"],
             resources: [
-                .process("Resources"),
+                .process("Resources/AppIcon.icns"),
+                .process("Resources/BrandMark.png"),
+                .copy("Resources/mascot"),
+                .copy("Resources/logos"),
             ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),
+                .linkedFramework("Carbon"),
+                .linkedFramework("ServiceManagement"),
             ]
         ),
         .executableTarget(

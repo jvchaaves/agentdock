@@ -33,26 +33,46 @@ public enum IsolationMode: String, Codable, CaseIterable, Identifiable, Sendable
     }
 }
 
+/// How a clone's icon looks (same options as the Windows version).
+public enum IconLook: String, Codable, CaseIterable, Sendable {
+    /// The official app's icon inside the colored frame.
+    case app
+    /// The AgentDock spy agent (its face is stored in `customImagePNG`).
+    case agent
+    /// A colored tile with the clone's initial.
+    case letter
+    /// The user's own picture (stored in `customImagePNG`).
+    case image
+}
+
 public struct IconSpec: Codable, Equatable, Sendable {
     public var tintHex: String
     public var badge: String
     public var showsBadge: Bool
+    /// The picture for `.agent` and `.image` looks.
     public var customImagePNG: Data?
+    public var look: IconLook
+    /// Black and white icon.
+    public var mono: Bool
 
     public init(
         tintHex: String = "#5B8DEF",
         badge: String = "",
         showsBadge: Bool? = nil,
-        customImagePNG: Data? = nil
+        customImagePNG: Data? = nil,
+        look: IconLook? = nil,
+        mono: Bool = false
     ) {
         self.tintHex = tintHex
         self.badge = badge
         self.showsBadge = showsBadge ?? !badge.isEmpty
         self.customImagePNG = customImagePNG
+        self.look = look ?? (customImagePNG == nil ? .app : .image)
+        self.mono = mono
     }
 
     enum CodingKeys: String, CodingKey {
-        case tintHex, badge, showsBadge, customImagePNG
+        case tintHex, badge, showsBadge, customImagePNG, look, mono
     }
 
     public init(from decoder: Decoder) throws {
@@ -61,6 +81,8 @@ public struct IconSpec: Codable, Equatable, Sendable {
         badge = try container.decodeIfPresent(String.self, forKey: .badge) ?? ""
         customImagePNG = try container.decodeIfPresent(Data.self, forKey: .customImagePNG)
         showsBadge = try container.decodeIfPresent(Bool.self, forKey: .showsBadge) ?? !badge.isEmpty
+        look = try container.decodeIfPresent(IconLook.self, forKey: .look) ?? (customImagePNG == nil ? .app : .image)
+        mono = try container.decodeIfPresent(Bool.self, forKey: .mono) ?? false
     }
 
     public static let palette: [String] = [
@@ -88,6 +110,10 @@ public struct Profile: Identifiable, Codable, Equatable, Sendable {
     /// Set for clones created by "Lots of Agents": they keep their old bundle ID after the rename
     /// (Dock position, Spotlight and the clone's own keychain are tied to it).
     public var legacyBundleIdentifier: String?
+    /// Global shortcut that opens this clone directly, e.g. "ctrl+shift+1" (see `KeyCombo` in the app).
+    public var hotkey: String?
+    /// Also keep a link to the clone's app on the Desktop.
+    public var desktopShortcut: Bool?
 
     public init(
         id: UUID = UUID(),

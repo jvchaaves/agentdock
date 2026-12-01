@@ -2,40 +2,90 @@ import AppKit
 import Foundation
 
 public enum IconComposer {
+    /// The clone icon, drawn like the Windows version: a rounded tile with a light wash and a ring in
+    /// the clone's color, the base picture inside (app icon, agent face, initial or your image), a
+    /// round badge with the first letter, and optionally black and white.
+    /// `base` is the official app's icon; it's used for the `.app` look (and when nothing else is set).
     public static func image(from spec: IconSpec, base: NSImage? = nil, size: CGFloat = 1024) -> NSImage {
+        let tint = NSColor(hex: spec.tintHex) ?? .systemBlue
+        let letter = String(spec.badge.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1)).uppercased()
+        let inner: NSImage? = {
+            switch spec.look {
+            case .letter: return letterTile(letter.isEmpty ? "?" : letter, tint: tint, size: 512)
+            case .agent, .image: return pngImage(spec.customImagePNG) ?? base
+            case .app: return base ?? pngImage(spec.customImagePNG)
+            }
+        }()
+
         let canvas = NSImage(size: NSSize(width: size, height: size))
         canvas.lockFocus()
         NSGraphicsContext.current?.imageInterpolation = .high
-        defer { canvas.unlockFocus() }
-
-        let rect = NSRect(x: 0, y: 0, width: size, height: size)
-        let radius = size * 0.22
-        let path = NSBezierPath(roundedRect: rect.insetBy(dx: size * 0.04, dy: size * 0.04), xRadius: radius, yRadius: radius)
-
-        if let custom = pngImage(spec.customImagePNG) {
-            path.addClip()
-            custom.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
-        } else if let base {
-            path.addClip()
-            base.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
-        } else {
-            (NSColor(hex: spec.tintHex) ?? .systemBlue).setFill()
-            path.fill()
-            NSColor.white.withAlphaComponent(0.12).setFill()
-            NSBezierPath(ovalIn: NSRect(x: size * 0.15, y: size * 0.45, width: size * 0.7, height: size * 0.5)).fill()
+        let ring = max(2, size * 0.06)
+        let outer = NSRect(x: ring / 2, y: ring / 2, width: size - ring, height: size - ring)
+        let path = NSBezierPath(roundedRect: outer, xRadius: size * 0.22, yRadius: size * 0.22)
+        tint.withAlphaComponent(0.16).setFill()
+        path.fill()
+        if let inner {
+            let pad = size * 0.14
+            inner.draw(in: NSRect(x: pad, y: pad, width: size - 2 * pad, height: size - 2 * pad),
+                       from: .zero, operation: .sourceOver, fraction: 1)
         }
+        tint.setStroke()
+        path.lineWidth = ring
+        path.stroke()
 
-        if spec.customImagePNG == nil, base != nil, let tint = NSColor(hex: spec.tintHex) {
-            tint.withAlphaComponent(0.38).setFill()
-            path.fill()
+        if spec.showsBadge, spec.look != .letter, !letter.isEmpty, size >= 24 {
+            let d = size * 0.46
+            let circle = NSRect(x: size - d - size * 0.02, y: size * 0.02, width: d, height: d)
+            let disc = NSBezierPath(ovalIn: circle)
+            tint.setFill()
+            disc.fill()
+            NSColor.white.setStroke()
+            disc.lineWidth = max(1, size * 0.03)
+            disc.stroke()
+            drawCentered(letter, in: circle, fontSize: d * 0.5)
         }
+        canvas.unlockFocus()
+        return spec.mono ? grayscale(canvas) ?? canvas : canvas
+    }
 
-        let badge = spec.badge.trimmingCharacters(in: .whitespacesAndNewlines)
-        if spec.showsBadge, !badge.isEmpty {
-            drawTextBadge(badge, size: size)
+    /// Colored rounded tile with a letter (the "Initial" look).
+    public static func letterTile(_ letter: String, tint: NSColor, size: CGFloat) -> NSImage {
+        let image = NSImage(size: NSSize(width: size, height: size))
+        image.lockFocus()
+        tint.setFill()
+        NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: size, height: size), xRadius: size * 0.24, yRadius: size * 0.24).fill()
+        drawCentered(letter, in: NSRect(x: 0, y: -size * 0.02, width: size, height: size), fontSize: size * 0.5)
+        image.unlockFocus()
+        return image
+    }
+
+    private static func drawCentered(_ text: String, in rect: NSRect, fontSize: CGFloat) {
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: fontSize, weight: .bold),
+            .foregroundColor: NSColor.white,
+        ]
+        let s = NSAttributedString(string: text, attributes: attributes)
+        let t = s.size()
+        s.draw(at: NSPoint(x: rect.midX - t.width / 2, y: rect.midY - t.height / 2))
+    }
+
+    /// Luminance-only copy of an image (keeps transparency).
+    public static func grayscale(_ image: NSImage) -> NSImage? {
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let w = cg.width, h = cg.height
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = ctx.data else { return nil }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let px = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+        for i in stride(from: 0, to: w * h * 4, by: 4) {
+            let y = UInt8(min(255, 0.30 * Double(px[i]) + 0.59 * Double(px[i + 1]) + 0.11 * Double(px[i + 2])))
+            px[i] = y; px[i + 1] = y; px[i + 2] = y
         }
-
-        return canvas
+        guard let out = ctx.makeImage() else { return nil }
+        return NSImage(cgImage: out, size: image.size)
     }
 
     public static func writeICNS(

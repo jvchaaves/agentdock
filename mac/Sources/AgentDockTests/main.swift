@@ -30,6 +30,9 @@ enum AgentDockTests {
         chatGPTForcesFullIsolation()
         wrapperNameDoesNotDoublePrefix()
         legacyCloneKeepsBundleID()
+        iconLooks()
+        settingsRoundTrip()
+        usageOrdersPicker()
         uniqueSlugs()
         seedMarketplace()
         seedGrokNoGallery()
@@ -224,11 +227,62 @@ enum AgentDockTests {
         check(plain.wrapperFileName == "Grok Bot Personal.app", "still prefixes plain names: \(plain.wrapperFileName)")
     }
 
+    /// Look, black & white and badge are stored; old catalogs (no look/mono) still load.
+    static func iconLooks() {
+        do {
+            let old = Data(#"{"tintHex":"#FF453A","badge":"W","showsBadge":true}"#.utf8)
+            let spec = try JSONDecoder().decode(IconSpec.self, from: old)
+            check(spec.look == .app && spec.mono == false, "old icon spec defaults to app look, color")
+            var s = IconSpec(tintHex: "#34C759", badge: "P", look: .letter, mono: true)
+            let back = try JSONDecoder().decode(IconSpec.self, from: try JSONEncoder().encode(s))
+            check(back.look == .letter && back.mono, "look and mono round-trip")
+            s.mono = false
+            let colour = IconComposer.image(from: s, size: 64)
+            s.mono = true
+            let gray = IconComposer.image(from: s, size: 64)
+            check(isGray(gray) && !isGray(colour), "black & white icon has no color")
+        } catch {
+            check(false, "icon looks threw \(error)")
+        }
+    }
+
+    static func isGray(_ image: NSImage) -> Bool {
+        guard let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) else { return false }
+        for x in stride(from: 0, to: rep.pixelsWide, by: 4) {
+            for y in stride(from: 0, to: rep.pixelsHigh, by: 4) {
+                guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB), c.alphaComponent > 0.5 else { continue }
+                if abs(c.redComponent - c.greenComponent) > 0.03 || abs(c.greenComponent - c.blueComponent) > 0.03 { return false }
+            }
+        }
+        return true
+    }
+
+    static func settingsRoundTrip() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ad-settings-\(UUID().uuidString).json")
+        check(AgentDockSettings.load(from: url) == AgentDockSettings(), "missing settings file gives defaults")
+        var s = AgentDockSettings()
+        s.hotkey = "cmd+opt+k"; s.language = "pt"; s.onboarded = true; s.startAtLogin = false
+        s.save(to: url)
+        let back = AgentDockSettings.load(from: url)
+        check(back == s, "settings round-trip")
+        check(back.isPortuguese, "language pt")
+    }
+
+    static func usageOrdersPicker() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ad-usage-\(UUID().uuidString).json")
+        let a = Profile(name: "Alpha", recipeID: "claude"), b = Profile(name: "Beta", recipeID: "claude"), c = Profile(name: "Gamma", recipeID: "claude")
+        CloneUsage.record(c.id, at: url)
+        CloneUsage.record(c.id, at: url)
+        CloneUsage.record(b.id, at: url)
+        let order = CloneUsage.sorted([a, b, c], usage: CloneUsage.load(from: url)).map(\.name)
+        check(order == ["Gamma", "Beta", "Alpha"], "most used first, then recent, then name: \(order)")
+    }
+
     /// Clones created by "Lots of Agents" keep their old bundle ID (Dock, Spotlight, keychain);
     /// new clones get the AgentDock prefix. The value survives a save/load round trip.
     static func legacyCloneKeepsBundleID() {
         var old = Profile(name: "Work", recipeID: "claude")
-        check(old.wrapperBundleIdentifier == "app.agentdock.clone.claude.work", "new clone prefix: (old.wrapperBundleIdentifier)")
+        check(old.wrapperBundleIdentifier == "app.agentdock.clone.claude.work", "new clone prefix: \(old.wrapperBundleIdentifier)")
         old.legacyBundleIdentifier = "app.lotsofagents.clone.claude.work"
         check(old.wrapperBundleIdentifier == "app.lotsofagents.clone.claude.work", "legacy clone keeps its ID")
         do {
@@ -241,7 +295,7 @@ enum AgentDockTests {
             let fresh = try decoder.decode(Profile.self, from: try JSONSerialization.data(withJSONObject: json))
             check(fresh.legacyBundleIdentifier == nil, "catalogs without the key still load")
         } catch {
-            check(false, "legacy round trip threw (error)")
+            check(false, "legacy round trip threw \(error)")
         }
     }
 

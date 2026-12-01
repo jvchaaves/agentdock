@@ -28,6 +28,16 @@ jobs:
       - name: Tests
         run: swift run -c release AgentDockTests
 
+      - name: Screens (PNG, light/dark, EN/PT)
+        run: swift run -c release AgentDock --snapshots "$PWD/snapshots"
+
+      - name: Keep the screens
+        uses: actions/upload-artifact@v7
+        with:
+          name: AgentDock-mac-screens
+          path: mac/snapshots/*.png
+          if-no-files-found: warn
+
       - name: App bundle (unsigned, Apple Silicon)
         run: |
           ARM64_ONLY=1 ./scripts/build-app.sh
