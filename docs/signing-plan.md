@@ -62,3 +62,12 @@ Se o SignPath não aprovar, B.
 2. Workflow de release no GitHub Actions (útil por si só).
 3. `CODE_SIGNING.md` + 2FA + pedido ao SignPath.
 4. Aprovado: assinar e lançar 1.0.1.
+
+## Situação (1 de dezembro de 2026)
+
+- [x] 1.0.0 publicada sem assinatura.
+- [x] Workflow de release no GitHub Actions, com os passos do SignPath prontos e desligados até
+      existirem as configurações (`SIGNPATH_ORGANIZATION_ID` e `SIGNPATH_API_TOKEN`).
+- [x] `CODE_SIGNING.md`, seção no README e aviso na página da release.
+- [ ] 2FA no GitHub, pedido no site do SignPath, configuração após a aprovação: passo a passo e
+      respostas do formulário em [signpath/SETUP.md](signpath/SETUP.md).

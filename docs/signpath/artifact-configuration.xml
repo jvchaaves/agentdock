@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Artifact configuration for the SignPath project "agentdock" (paste it in SignPath:
+  Projects > agentdock > Artifact configurations > Edit). Keep this copy in sync.
+
+  The workflow uploads a GitHub Actions artifact (a zip) with AgentDock.exe at its root and passes
+  the exe's file version (e.g. 1.0.1.0) as the "version" parameter. The metadata restrictions make
+  SignPath refuse anything that isn't this product at that exact version, as the SignPath Foundation
+  terms require. Check the element/attribute names against SignPath's current documentation
+  ("Artifact configuration" reference) when setting it up.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="AgentDock.exe" product-name="AgentDock" product-version="${version}" file-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

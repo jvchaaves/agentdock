@@ -29,6 +29,7 @@ jobs:
         run: ./scripts/package.ps1
 
       - name: Check the tag matches the app version
+        id: ver
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
@@ -37,11 +38,49 @@ jobs:
           if ($tag -ne $exe) {
             throw "Tag v$tag doesn't match AgentDock.exe $exe. Update AssemblyVersion/AssemblyFileVersion in src/Program.cs."
           }
+          # full file version (1.2.3.0): SignPath checks the signed exe carries exactly this
+          "file_version=$((Get-Item dist/AgentDock.exe).VersionInfo.FileVersion)" >> $env:GITHUB_OUTPUT
 
-      # --- Code signing (SignPath) goes here, once approved -----------------------------------
-      # 1. upload dist/AgentDock.exe as an artifact, 2. signpath/github-action-submit-signing-request
-      #    with the SIGNPATH_API_TOKEN secret, 3. replace dist/AgentDock.exe with the signed one and
-      #    run ./scripts/package.ps1 -NoBuild to re-zip it. See docs/signing-plan.md.
+      # --- Code signing (SignPath Foundation) --------------------------------------------------
+      # Runs only for release tags, and only once the repository has the SignPath settings:
+      #   variable SIGNPATH_ORGANIZATION_ID and secret SIGNPATH_API_TOKEN (Settings > Secrets and
+      #   variables > Actions). Until then releases are published unsigned, as before.
+      # Every signing request waits for a manual approval in SignPath (program rule).
+      # See docs/signing-plan.md and docs/signpath/.
+      - name: Upload the unsigned exe for signing
+        id: unsigned
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: AgentDock-unsigned
+          path: dist/AgentDock.exe
+          if-no-files-found: error
+
+      - name: Sign with SignPath
+        if: steps.unsigned.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'agentdock' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.ver.outputs.file_version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 21600   # waits for the manual approval
+          output-artifact-directory: dist/signed
+
+      - name: Re-zip with the signed exe
+        if: steps.unsigned.outcome == 'success'
+        shell: pwsh
+        run: |
+          $signed = 'dist/signed/AgentDock.exe'
+          $sig = Get-AuthenticodeSignature $signed
+          if ($sig.Status -ne 'Valid') { throw "Signed exe isn't valid: $($sig.Status) $($sig.StatusMessage)" }
+          Write-Host "Signed by: $($sig.SignerCertificate.Subject)"
+          Copy-Item $signed dist/AgentDock.exe -Force
+          ./scripts/package.ps1 -NoBuild
       # -----------------------------------------------------------------------------------------
 
       - name: Keep the zip
@@ -59,9 +98,17 @@ jobs:
         run: |
           $tag = '${{ github.ref_name }}'
           $zip = Get-ChildItem dist/AgentDock-Setup-*.zip | Select-Object -First 1
+          $signed = '${{ steps.unsigned.outcome }}' -eq 'success'
+          # The download page has to say how the binaries are signed (SignPath program rule).
+          $note = if ($signed) {
+            "Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)."
+          } else {
+            "This release is **not code-signed** yet. Windows may show ""Windows protected your PC"": click **More info > Run anyway**."
+          }
+          $note += "`n`nSee the [code signing policy](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING.md)."
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $zip.FullName --clobber
           } else {
-            gh release create $tag $zip.FullName --title "AgentDock $($tag.TrimStart('v'))" --generate-notes
+            gh release create $tag $zip.FullName --title "AgentDock $($tag.TrimStart('v'))" --generate-notes --notes $note
           }
