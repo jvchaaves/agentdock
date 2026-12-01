@@ -66,7 +66,37 @@ final class AppModel: ObservableObject {
     }
 
     /// Clones edited while open. Their app is rebuilt (renamed, new icon) as soon as they quit.
-    private var pendingRebuild: Set<UUID> = []
+    @Published private(set) var pendingRebuild: Set<UUID> = []
+    /// Clones being quit and reopened by "Apply now".
+    @Published private(set) var restarting: Set<UUID> = []
+
+    /// Saved by you while the clone was open (not just a launcher refresh waiting for it to quit).
+    @Published private(set) var editedWhileOpen: Set<UUID> = []
+
+    func hasPendingChanges(_ p: Profile) -> Bool { editedWhileOpen.contains(p.id) && pendingRebuild.contains(p.id) }
+
+    /// "Apply now": quit the open clone the normal way (it may ask to save), rebuild its app with
+    /// the saved changes, and open it again. Only the Dock icon and the name need this.
+    func applyNow(_ p: Profile) {
+        guard let app = runningApp(p), !restarting.contains(p.id) else { return }
+        restarting.insert(p.id)
+        app.terminate()
+        Task { @MainActor in
+            defer { restarting.remove(p.id) }
+            for _ in 0..<100 where !app.isTerminated {   // up to 20 s, e.g. for a "save?" prompt
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+            guard app.isTerminated else {
+                errorMessage = L("\(p.wrapperDisplayName) didn't quit. Quit it yourself and the change applies.",
+                                 "\(p.wrapperDisplayName) não fechou. Feche o app e a mudança entra sozinha.")
+                return
+            }
+            guard let current = profiles.first(where: { $0.id == p.id }) else { return }
+            pendingRebuild.remove(p.id)
+            editedWhileOpen.remove(p.id)
+            open(current)   // closed now, so open() rebuilds the app before launching it
+        }
+    }
 
     /// The running copy of a clone, if any (matched by bundle ID, so it survives a rename).
     private func runningApp(_ p: Profile) -> NSRunningApplication? {
@@ -78,6 +108,7 @@ final class AppModel: ObservableObject {
         for id in pendingRebuild {
             guard let p = profiles.first(where: { $0.id == id }), runningApp(p) == nil else { continue }
             pendingRebuild.remove(id)
+            editedWhileOpen.remove(id)
             do { try installSupport(for: p) } catch {
                 NSLog("AgentDock: rebuilding \(p.wrapperFileName) failed: \(error.localizedDescription)")
             }
@@ -124,6 +155,7 @@ final class AppModel: ObservableObject {
     func save(_ profile: Profile) {
         do {
             try store.update(profile)
+            if runningApp(profile) != nil { editedWhileOpen.insert(profile.id) }
             // A rename builds the app under the new name and removes the old one (see
             // installSupport); while the clone is open both wait until it quits.
             try installSupport(for: profile)
@@ -188,8 +220,9 @@ final class AppModel: ObservableObject {
     func installSupport(for profile: Profile) throws {
         // Never rebuild, rename or remove the app of a running clone: the process would keep
         // running from a deleted path and a second copy could start beside it.
-        if runningApp(profile) != nil {
+        if let running = runningApp(profile) {
             pendingRebuild.insert(profile.id)
+            replaceIconInPlace(profile, bundle: running.bundleURL)
             return
         }
         guard let binary = WrapperAppBuilder.locateLauncherBinary() else { return }
@@ -197,6 +230,36 @@ final class AppModel: ObservableObject {
         _ = try wrappers.install(profile: profile, store: store, launcherBinary: binary, iconImage: image)
         removeOutdatedApps(of: profile)
         syncDesktopLink(profile)
+    }
+
+    /// While the clone is open, only its icon file is swapped inside the app it runs from (nothing
+    /// is moved or rebuilt), so the Desktop, Finder and Spotlight show the new look right away.
+    /// The Dock icon of a running app belongs to that process; it changes when the clone reopens.
+    private func replaceIconInPlace(_ profile: Profile, bundle: URL?) {
+        guard let bundle, FileManager.default.fileExists(atPath: bundle.path) else { return }
+        let base = IconComposer.baseIcon(for: profile.recipeID)
+        do {
+            try IconComposer.writeICNS(spec: profile.icon, to: bundle.appendingPathComponent("Contents/Resources/AppIcon.icns"), base: base)
+            try IconComposer.writeICNS(spec: profile.icon, to: store.iconURL(for: profile), base: base)
+        } catch {
+            NSLog("AgentDock: updating the icon of \(bundle.lastPathComponent) failed: \(error.localizedDescription)")
+            return
+        }
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: bundle.path)
+        WrapperAppBuilder.refreshLaunchServices(for: bundle)
+        NSWorkspace.shared.noteFileSystemChanged(bundle.path)
+        replaceDesktopLink(to: bundle)
+    }
+
+    /// Finder keeps a link's old icon until the link itself is new.
+    private func replaceDesktopLink(to app: URL) {
+        let fm = FileManager.default
+        let link = fm.homeDirectoryForCurrentUser.appendingPathComponent("Desktop").appendingPathComponent(app.lastPathComponent)
+        guard let target = try? fm.destinationOfSymbolicLink(atPath: link.path),
+              URL(fileURLWithPath: target).standardizedFileURL.path == app.standardizedFileURL.path else { return }
+        try? fm.removeItem(at: link)
+        try? fm.createSymbolicLink(at: link, withDestinationURL: app)
+        NSWorkspace.shared.noteFileSystemChanged(link.deletingLastPathComponent().path)
     }
 
     /// After a rename: the clone's app (and Desktop link) under its previous name.
