@@ -2,7 +2,7 @@
 <!--
   "How AgentDock works" animation for the README. Every frame is a pure function of time t, so
   scripts/render-anim.ps1 can capture it frame by frame (?t=seconds) and ffmpeg turns it into a GIF.
-  Open the file directly to watch it loop.
+  Open the file directly to watch it loop. Scenes are listed in SCENES below.
 -->
 <html lang="en"><head><meta charset="utf-8">
 <title>AgentDock how it works</title>
@@ -17,23 +17,23 @@
   .bar img { width:16px; height:16px; }
   .dots { margin-left:auto; display:flex; gap:14px; color:#9a9aa0; font-size:12px; }
   .badge { position:absolute; right:-3px; bottom:-3px; width:15px; height:15px; border-radius:50%; background:#ff453a; color:#fff; font:700 9px/15px "Segoe UI",sans-serif; text-align:center; border:2px solid #fff; }
+  .key { background:#fff; border:1px solid #d9d9df; border-bottom-width:4px; border-radius:10px; padding:10px 18px; font:600 20px "Cascadia Mono",Consolas,monospace; color:var(--ink); }
+  .keys { left:50%; top:200px; transform:translateX(-50%); display:flex; gap:10px; align-items:center; font-size:22px; color:var(--muted); }
   /* caption */
   #cap { left:50%; top:22px; transform:translateX(-50%); background:#fff; border:1px solid var(--line); border-radius:999px; padding:9px 18px; font-size:15px; font-weight:600; white-space:nowrap; box-shadow:0 4px 14px rgba(20,20,40,.06); }
   #cap b { color:var(--accent); font-weight:600; }
   /* taskbar */
   #taskbar { left:0; right:0; bottom:0; height:52px; background:rgba(255,255,255,.82); border-top:1px solid var(--line); display:flex; justify-content:center; align-items:center; gap:10px; }
-  .tb { position:relative; width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .tb { position:relative; width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:visible; }
   .tb img { width:26px; height:26px; }
   .tb .run { position:absolute; bottom:1px; left:50%; width:14px; height:3px; margin-left:-7px; border-radius:2px; background:#9aa6c4; }
-  #tbWork { overflow:visible; }
-  /* keys */
-  #keys { left:50%; top:200px; transform:translateX(-50%); display:flex; gap:10px; align-items:center; font-size:22px; color:var(--muted); }
-  .key { background:#fff; border:1px solid #d9d9df; border-bottom-width:4px; border-radius:10px; padding:10px 18px; font:600 20px "Cascadia Mono",Consolas,monospace; color:var(--ink); }
+  .tray { position:absolute; right:16px; top:12px; display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); }
+  .tray img { width:22px; height:22px; border-radius:5px; }
   /* picker */
   #picker { left:50%; top:126px; width:400px; margin-left:-200px; padding:10px; }
   .search { border:1px solid var(--accent); border-radius:10px; padding:9px 12px; font-size:14px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; }
   .search span:last-child { font:11px Consolas,monospace; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
-  .row { display:flex; align-items:center; gap:10px; padding:8px; border-radius:10px; font-size:14px; }
+  .row { display:flex; align-items:center; gap:10px; padding:8px; border-radius:10px; font-size:14px; position:relative; }
   .row .ic { position:relative; width:28px; height:28px; }
   .row .ic img { width:28px; height:28px; }
   .row .app { color:var(--muted); }
@@ -41,7 +41,7 @@
   .row .dot { width:7px; height:7px; border-radius:50%; background:var(--ok); }
   .row .num { margin-left:auto; font:11px Consolas,monospace; color:var(--muted); background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:0 7px; }
   #hl { left:10px; height:44px; right:10px; border-radius:10px; background:rgba(58,111,240,.12); }
-  /* app window */
+  /* clone window */
   #app { left:150px; top:84px; width:520px; height:350px; }
   #app .content { display:flex; height:316px; }
   #app .side { width:150px; background:#faf9f7; border-right:1px solid var(--line); padding:14px; font-size:12px; color:var(--muted); }
@@ -52,6 +52,39 @@
   #app .input { width:260px; height:38px; border:1px solid var(--line); border-radius:12px; }
   #who { left:690px; top:150px; width:220px; font-size:13px; color:var(--muted); }
   #who b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; }
+  /* editor */
+  #editor { left:110px; top:78px; width:740px; height:370px; display:flex; }
+  #editor .pv { width:250px; background:#fafafa; border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+  .big { position:relative; width:112px; height:112px; border-radius:26px; border:4px solid #5b8def; background:#fff; display:flex; align-items:center; justify-content:center; overflow:visible; }
+  .big .layer { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .big .layer img { width:78px; }
+  .big .letter { width:78px; height:78px; border-radius:18px; background:#5b8def; color:#fff; font:700 40px "Segoe UI",sans-serif; display:flex; align-items:center; justify-content:center; }
+  .big .bbadge { position:absolute; right:-10px; bottom:-10px; width:38px; height:38px; border-radius:50%; background:#5b8def; color:#fff; font:700 20px/38px "Segoe UI",sans-serif; text-align:center; border:3px solid #fff; }
+  #pvName { font-size:20px; font-weight:600; }
+  #editor .form { flex:1; padding:22px 26px; }
+  .lbl { font-size:12px; font-weight:600; color:var(--muted); margin:14px 0 7px; }
+  .field { border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:15px; }
+  .field .pre { color:var(--muted); }
+  .sw { display:flex; gap:9px; }
+  .sw span { width:26px; height:26px; border-radius:50%; box-sizing:border-box; }
+  .looks { display:flex; gap:10px; }
+  .look { width:96px; height:78px; border:2px solid var(--line); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; font-size:11.5px; color:var(--muted); }
+  .look img, .look .mini { width:34px; height:34px; }
+  .look .mini { border-radius:8px; background:#5b8def; color:#fff; font:700 17px/34px "Segoe UI",sans-serif; text-align:center; }
+  .tog { display:flex; align-items:center; gap:10px; font-size:13.5px; margin-top:16px; }
+  .tog i { width:34px; height:19px; border-radius:10px; background:var(--accent); position:relative; }
+  .tog i::after { content:""; position:absolute; right:2px; top:2px; width:15px; height:15px; border-radius:50%; background:#fff; }
+  .kc { display:inline-block; font:11.5px Consolas,monospace; border:1px solid var(--line); border-bottom-width:2.5px; border-radius:6px; padding:1px 7px; margin-right:4px; background:#fff; }
+  /* sign-in card */
+  #setup { left:50%; top:86px; width:440px; margin-left:-220px; padding:22px 26px; text-align:center; }
+  #setup img.spy { width:84px; }
+  #setup h3 { margin:6px 0 4px; font-size:21px; font-weight:600; }
+  #setup p { margin:0 0 14px; font-size:13px; color:var(--muted); }
+  .pick { display:flex; align-items:center; gap:10px; border:2px solid var(--accent); background:#f5f8ff; border-radius:10px; padding:9px 12px; font-size:14px; font-weight:600; text-align:left; }
+  .pick img { width:22px; }
+  .pick .tag { margin-left:auto; background:var(--accent); color:#fff; border-radius:999px; padding:1px 9px; font-size:11px; }
+  #onBox { display:flex; align-items:center; gap:12px; border:2px solid var(--ok); border-radius:14px; padding:12px 14px; text-align:left; margin-top:12px; }
+  #onBox .c { width:30px; height:30px; border-radius:50%; background:var(--ok); color:#fff; font-weight:700; text-align:center; line-height:30px; }
   /* browser */
   #browser { left:300px; top:96px; width:470px; height:320px; }
   #browser .url { margin:10px 14px; background:var(--soft); border-radius:999px; padding:7px 14px; font-size:12px; color:var(--muted); }
@@ -71,7 +104,12 @@
   #toast .t1 { font-weight:600; font-size:14px; display:flex; align-items:center; gap:7px; }
   #toast .ck { width:17px; height:17px; border-radius:50%; background:var(--ok); color:#fff; font-size:11px; text-align:center; line-height:17px; }
   #toast .t2 { font-size:12px; color:var(--muted); margin-top:2px; }
-  /* cursor */
+  /* outro */
+  #outro { left:0; right:0; top:70px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  #outro img { width:330px; }
+  #outro h2 { margin:0; font-size:34px; font-weight:600; letter-spacing:-.5px; }
+  .chips { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:760px; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:999px; padding:8px 15px; font-size:13.5px; font-weight:500; box-shadow:0 3px 10px rgba(20,20,40,.05); }
   #cursor { width:22px; height:22px; }
   #spy { width:92px; }
 </style></head>
@@ -79,7 +117,8 @@
 <div id="stage">
   <div id="cap" class="abs"></div>
 
-  <div id="keys" class="abs"><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">Space</span></div>
+  <div id="keys1" class="abs keys"><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">Space</span></div>
+  <div id="keys2" class="abs keys"><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">1</span></div>
 
   <div id="app" class="abs win">
     <div class="bar"><span style="position:relative;display:inline-flex"><img src="../img/logos/claude.png"><span class="badge" style="width:11px;height:11px;font-size:7px;line-height:11px;right:-5px;bottom:-4px">W</span></span>&nbsp;Claude Work<span class="dots">—&nbsp;&nbsp;▢&nbsp;&nbsp;✕</span></div>
@@ -89,6 +128,40 @@
     </div>
   </div>
   <div id="who" class="abs"><b>Its own login, chats and icon</b>Same Claude install. A separate data folder for each clone.</div>
+
+  <div id="editor" class="abs win">
+    <div class="pv">
+      <div class="big" id="big">
+        <div class="layer" id="lyApp"><img src="../img/logos/claude.png"></div>
+        <div class="layer" id="lyLetter"><div class="letter" id="bigLetter">P</div></div>
+        <div class="layer" id="lyAgent"><img src="../img/face-green.png"></div>
+        <div class="bbadge" id="bigBadge">P</div>
+      </div>
+      <div id="pvName">Claude Personal</div>
+    </div>
+    <div class="form">
+      <div class="lbl" style="margin-top:0">Name</div>
+      <div class="field"><span class="pre">Claude&nbsp; </span><b>Personal</b></div>
+      <div class="lbl">Color</div>
+      <div class="sw" id="sw"><span style="background:#5b8def"></span><span style="background:#34c759"></span><span style="background:#ff9f0a"></span><span style="background:#ff453a"></span><span style="background:#bf5af2"></span><span style="background:#64d2ff"></span><span style="background:#ff375f"></span><span style="background:#a2845e"></span></div>
+      <div class="lbl">Look</div>
+      <div class="looks">
+        <div class="look" id="lkApp"><img src="../img/logos/claude.png">App logo</div>
+        <div class="look" id="lkLetter"><span class="mini" id="miniLetter">P</span>Initial</div>
+        <div class="look" id="lkAgent"><img src="../img/face-green.png">Agent</div>
+      </div>
+      <div class="tog"><i></i>Desktop shortcut</div>
+      <div class="tog" style="margin-top:10px;color:#6e6e73"><span class="kc">Ctrl</span><span class="kc">Shift</span><span class="kc">2</span>&nbsp;opens this clone</div>
+    </div>
+  </div>
+
+  <div id="setup" class="abs win">
+    <img class="spy" id="setupSpy" src="../img/spy-think.png">
+    <h3>Turn on sign-in, once</h3>
+    <p>Windows asks which app opens Claude's login links. Pick:</p>
+    <div class="pick"><img src="../img/logos/claude.png">Claude · pick account<span class="tag">Always</span></div>
+    <div id="onBox"><span class="c">✓</span><div><b>Sign-in is on</b><div style="font-size:12px;color:#6e6e73">Each login goes back to the clone that asked for it.</div></div></div>
+  </div>
 
   <div id="browser" class="abs win">
     <div class="bar">● ● ●<span style="margin-left:8px">claude.ai</span></div>
@@ -110,6 +183,12 @@
     <div><div class="t1"><span class="ck">✓</span>Login delivered to Claude Work</div><div class="t2">You can switch back to the app. Nothing left your PC.</div></div>
   </div>
 
+  <div id="outro" class="abs">
+    <img src="../img/spy-trio.png">
+    <h2>AgentDock</h2>
+    <div class="chips"><span class="chip">🗂 Lives in the tray</span><span class="chip">⚡ Starts with Windows</span><span class="chip">🌎 English · Português</span><span class="chip">🌗 Light and dark</span><span class="chip">🔒 Nothing leaves your PC</span></div>
+  </div>
+
   <img id="spy" class="abs" src="../img/spy-wave.png">
 
   <div id="taskbar" class="abs">
@@ -117,82 +196,130 @@
     <div class="tb"><img src="../img/logos/vscode.png"></div>
     <div class="tb"><img src="../img/logos/claude.png"><span class="run"></span></div>
     <div class="tb" id="tbWork"><span style="position:relative;display:inline-flex"><img src="../img/logos/claude.png"><span class="badge">W</span></span><span class="run" id="tbRun"></span></div>
+    <div class="tb" id="tbPers"><span style="position:relative;display:inline-flex;width:26px;height:26px">
+      <img id="tpApp" src="../img/logos/claude.png" style="position:absolute;left:0;top:0">
+      <span id="tpLetter" style="position:absolute;left:0;top:0;width:26px;height:26px;border-radius:6px;background:#5b8def;color:#fff;font:700 14px/26px 'Segoe UI';text-align:center">P</span>
+      <img id="tpAgent" src="../img/face-green.png" style="position:absolute;left:0;top:0">
+      <span class="badge" id="tpBadge" style="background:#5b8def">P</span></span><span class="run"></span></div>
     <div class="tb"><img src="../img/logos/chatgpt.png" style="background:#fff;border-radius:6px"></div>
+    <div class="tray"><img src="../img/spy-icon.png">AgentDock</div>
   </div>
 
   <svg id="cursor" class="abs" viewBox="0 0 22 22"><path d="M3 2 L3 18 L7.5 14 L10.5 20.5 L13 19.4 L10.1 13 L16 13 Z" fill="#1d1d1f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
 </div>
 <script>
-  const T = 12;                                   // loop length, seconds
+  // Scenes (seconds). T must match -Seconds in scripts/render-anim.ps1.
+  const S = { picker:[0, 4.2], open:[4.2, 6.8], style:[6.8, 11.6], key:[11.6, 13.9], setup:[13.9, 16.4],
+              browser:[16.4, 19.2], back:[19.2, 22.0], outro:[22.0, 25.0] };
+  const T = 25;
   const $ = id => document.getElementById(id);
   const clamp = v => Math.max(0, Math.min(1, v));
-  const ease = v => 1 - Math.pow(1 - v, 3);      // ease-out cubic
-  const spring = v => { v = clamp(v); return 1 - Math.cos(v * Math.PI * 1.5) * Math.exp(-5 * v) * (1 - v) - (1 - v) * 0 ; };
-  // 0..1 progress of [a,b], eased
+  const ease = v => 1 - Math.pow(1 - v, 3);
   const seg = (t, a, b) => ease(clamp((t - a) / (b - a)));
-  // visible window [a,b] with fade in/out
   const vis = (t, a, b, f = .3) => Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b));
   const lerp = (a, b, p) => a + (b - a) * p;
   const set = (id, o, tr) => { const e = $(id); e.style.opacity = o; e.style.transform = tr || ''; e.style.visibility = o <= .001 ? 'hidden' : 'visible'; };
 
   const captions = [
-    [0.0, 3.9, 'Press <b>Ctrl + Shift + Space</b> anywhere'],
-    [3.9, 6.6, 'Each clone opens as <b>its own app</b>'],
-    [6.6, 9.4, 'Sign in through the browser, as usual'],
-    [9.4, 12.0, 'The login goes back to <b>the clone that asked</b>'],
+    [0.0, 2.3, 'Press <b>Ctrl + Shift + Space</b> anywhere'],
+    [2.3, 4.2, 'Most used first, <b>a dot</b> on the ones already open'],
+    [4.2, 6.8, 'Each clone opens as <b>its own app</b>'],
+    [6.8, 11.6, 'Make each clone yours: <b>name, color, icon</b>'],
+    [11.6, 13.9, 'Give a clone <b>its own shortcut</b>'],
+    [13.9, 16.4, 'Turn on sign-in <b>once</b>'],
+    [16.4, 19.2, 'Sign in through the browser, as usual'],
+    [19.2, 22.0, 'The login goes back to <b>the clone that asked</b>'],
+    [22.0, 25.0, 'Run several signed-in copies of your AI apps'],
   ];
+  const BLUE = '#5b8def', GREEN = '#34c759';
 
   function frame(t) {
     t = ((t % T) + T) % T;
-    // caption
     const c = captions.find(c => t >= c[0] && t < c[1]);
     $('cap').innerHTML = c[2];
     const cp = vis(t, c[0], c[1], .25);
     set('cap', cp, 'translateX(-50%) translateY(' + lerp(-8, 0, cp) + 'px)');
 
-    // 1) keys, then the picker springs in
+    // 1) shortcut, picker
     const k = vis(t, .3, 1.5, .25);
-    set('keys', k, 'translateX(-50%) scale(' + lerp(.92, 1, k) + ')');
-    const pk = vis(t, 1.4, 4.1, .35);
-    const pin = clamp((t - 1.4) / .45), pop = pin < 1 ? lerp(.9, 1.03, ease(pin)) : 1.03 - .03 * seg(t, 1.85, 2.1);
-    set('picker', pk, 'scale(' + (t < 2.1 ? pop : 1) + ')');
-    // highlight moves from row 3 to row 1 (most used first: it sits on 1 already, we show 2 -> 1)
-    const hy = t < 2.4 ? 104 : lerp(104, 52, seg(t, 2.4, 2.8));
-    $('hl').style.top = hy + 'px';
+    set('keys1', k, 'translateX(-50%) scale(' + lerp(.92, 1, k) + ')');
+    const pk = vis(t, 1.4, 4.3, .35);
+    set('picker', pk, 'scale(' + lerp(.92, 1, seg(t, 1.4, 1.9)) + ')');
+    $('hl').style.top = (t < 2.6 ? 104 : lerp(104, 52, seg(t, 2.6, 3.0))) + 'px';
 
-    // cursor path: off -> picker row 1 (click at 3.3) -> Google button (click 7.6) -> dialog button (8.7) -> off
-    let cx = 980, cy = 420;
-    if (t > 2.4 && t < 4.0) { const p = seg(t, 2.4, 3.2); cx = lerp(820, 560, p); cy = lerp(420, 200, p); }
-    if (t >= 6.8 && t < 9.4) {
-      if (t < 7.6) { const p = seg(t, 6.8, 7.5); cx = lerp(860, 560, p); cy = lerp(430, 262, p); }
-      else { const p = seg(t, 7.9, 8.6); cx = lerp(560, 690, p); cy = lerp(262, 335, p); }
+    // cursor: picker click (3.4), Google (17.6), Open Claude (18.7)
+    let cx = 980, cy = 420, cur = 0;
+    if (t > 2.6 && t < 4.1) { const p = seg(t, 2.6, 3.3); cx = lerp(820, 560, p); cy = lerp(420, 200, p); cur = 1; }
+    if (t > 7.4 && t < 11.3) {   // editor: swatch green (8.4), look Initial (9.4), Agent (10.4)
+      if (t < 8.4) { const p = seg(t, 7.4, 8.2); cx = lerp(820, 522, p); cy = lerp(430, 250, p); }
+      else if (t < 9.4) { const p = seg(t, 8.6, 9.2); cx = lerp(522, 580, p); cy = lerp(250, 340, p); }
+      else { const p = seg(t, 9.6, 10.2); cx = lerp(580, 686, p); cy = lerp(340, 340, p); }
+      cur = 1;
     }
-    const press = (t > 3.2 && t < 3.45) || (t > 7.5 && t < 7.75) || (t > 8.6 && t < 8.85);
-    set('cursor', (t > 2.4 && t < 4.0) || (t > 6.8 && t < 9.3) ? 1 : 0, 'scale(' + (press ? .82 : 1) + ')');
+    if (t > 14.6 && t < 16.0) { const p = seg(t, 14.6, 15.2); cx = lerp(800, 600, p); cy = lerp(430, 318, p); cur = 1; }
+    if (t > 16.8 && t < 19.1) {
+      if (t < 17.6) { const p = seg(t, 16.8, 17.5); cx = lerp(860, 560, p); cy = lerp(430, 262, p); }
+      else { const p = seg(t, 17.9, 18.6); cx = lerp(560, 690, p); cy = lerp(262, 335, p); }
+      cur = 1;
+    }
+    const press = [3.3, 8.3, 9.3, 10.3, 15.2, 17.5, 18.6].some(x => t > x && t < x + .22);
+    set('cursor', cur, 'scale(' + (press ? .82 : 1) + ')');
     $('cursor').style.left = cx + 'px'; $('cursor').style.top = cy + 'px';
 
-    // 2) the clone's window rises; its taskbar button appears with the W badge
-    const a = Math.max(vis(t, 3.9, 6.9, .4), vis(t, 9.3, 12.2, .4));   // back when the login arrives
-    set('app', a, 'translateY(' + lerp(26, 0, seg(t, 3.9, 4.5)) + 'px) scale(' + lerp(.97, 1, seg(t, 3.9, 4.5)) + ')');
-    set('who', vis(t, 4.4, 6.7, .35), 'translateX(' + lerp(12, 0, seg(t, 4.4, 4.9)) + 'px)');
-    const tbw = t < 3.9 ? 0 : 1;
-    const tbIn = seg(t, 3.9, 4.4);
-    $('tbWork').style.width = (40 * (tbw ? tbIn : 0)) + 'px';
-    $('tbWork').style.opacity = tbIn; $('tbWork').style.transform = 'scale(' + lerp(.6, 1, tbIn) + ')';
-    $('tbRun').style.background = t > 4.2 ? '#3a6ff0' : '#9aa6c4';
+    // 2) Claude Work opens (and again with its shortcut, and when the login arrives)
+    const a = Math.max(vis(t, 4.2, 6.9, .4), vis(t, 12.6, 14.0, .3), vis(t, 19.1, 22.1, .4));
+    const rise = t < 6.9 ? seg(t, 4.2, 4.8) : t < 14.0 ? seg(t, 12.6, 13.0) : 1;
+    set('app', a, 'translateY(' + lerp(26, 0, rise) + 'px) scale(' + lerp(.97, 1, rise) + ')');
+    set('who', vis(t, 4.6, 6.7, .35), 'translateX(' + lerp(12, 0, seg(t, 4.6, 5.1)) + 'px)');
+    const tbIn = seg(t, 4.2, 4.7);
+    $('tbWork').style.width = (40 * tbIn) + 'px'; $('tbWork').style.opacity = tbIn; $('tbWork').style.transform = 'scale(' + lerp(.6, 1, tbIn) + ')';
+    $('tbRun').style.background = t > 4.5 ? '#3a6ff0' : '#9aa6c4';
 
-    // 3) browser sign-in, then "Open Claude?"
-    set('browser', vis(t, 6.7, 9.6, .35), 'translateY(' + lerp(20, 0, seg(t, 6.7, 7.2)) + 'px)');
-    $('gbtn').style.background = (t > 7.5 && t < 7.8) ? '#eef3fe' : '#fff';
-    set('openDlg', vis(t, 7.85, 9.0, .25), 'scale(' + lerp(.94, 1, seg(t, 7.85, 8.15)) + ')');
-    $('openBtn').style.filter = (t > 8.6 && t < 8.85) ? 'brightness(.85)' : 'none';
+    // 3) style a clone (Claude Personal): blue -> green, look App -> Initial -> Agent
+    set('editor', vis(t, 6.8, 11.7, .4), 'translateY(' + lerp(20, 0, seg(t, 6.8, 7.3)) + 'px)');
+    const green = t > 8.35, look = t < 9.35 ? 'app' : t < 10.35 ? 'letter' : 'agent';
+    const col = green ? GREEN : BLUE;
+    [...$('sw').children].forEach((s, i) => { const on = (i === 0 && !green) || (i === 1 && green); s.style.border = on ? '3px solid #fff' : 'none'; s.style.boxShadow = on ? '0 0 0 2px ' + s.style.background : 'none'; });
+    $('big').style.borderColor = col; $('bigBadge').style.background = col; $('bigLetter').style.background = col; $('miniLetter').style.background = col;
+    ['app', 'letter', 'agent'].forEach(l => {
+      const on = l === look;
+      $('ly' + l[0].toUpperCase() + l.slice(1)).style.opacity = on ? 1 : 0;
+      $('lk' + l[0].toUpperCase() + l.slice(1)).style.borderColor = on ? '#8e8e96' : '#e6e6ea';
+    });
+    const bump = [8.35, 9.35, 10.35].some(x => t > x && t < x + .35) ? 1.08 : 1;
+    $('big').style.transform = 'scale(' + bump + ')'; $('big').style.transition = 'none';
+    // its taskbar button follows (it appears when the editor opens)
+    const tpIn = seg(t, 7.0, 7.5);
+    $('tbPers').style.width = (40 * tpIn) + 'px'; $('tbPers').style.opacity = tpIn;
+    $('tpApp').style.opacity = look === 'app' ? 1 : 0; $('tpLetter').style.opacity = look === 'letter' ? 1 : 0; $('tpAgent').style.opacity = look === 'agent' ? 1 : 0;
+    $('tpBadge').style.background = col; $('tpLetter').style.background = col;
 
-    // 4) toast slides in bottom-right, the agent waves
-    const ts = vis(t, 9.4, 11.8, .35);
-    set('toast', ts, 'translateY(' + lerp(16, 0, seg(t, 9.4, 9.9)) + 'px)');
-    const sp = vis(t, 9.6, 11.8, .35);
+    // 4) per-clone shortcut
+    const k2 = vis(t, 11.7, 12.9, .25);
+    set('keys2', k2, 'translateX(-50%) scale(' + lerp(.92, 1, k2) + ')');
+
+    // 5) turn on sign-in, once
+    set('setup', vis(t, 13.9, 16.5, .35), 'translateY(' + lerp(18, 0, seg(t, 13.9, 14.4)) + 'px)');
+    const on = seg(t, 15.3, 15.7);
+    $('onBox').style.opacity = on; $('onBox').style.transform = 'scale(' + lerp(.9, 1, on) + ')';
+    $('setupSpy').src = t > 15.3 ? '../img/spy-celebrate.png' : '../img/spy-think.png';
+
+    // 6) browser sign-in
+    set('browser', vis(t, 16.4, 19.3, .35), 'translateY(' + lerp(20, 0, seg(t, 16.4, 16.9)) + 'px)');
+    $('gbtn').style.background = (t > 17.5 && t < 17.8) ? '#eef3fe' : '#fff';
+    set('openDlg', vis(t, 17.85, 19.0, .25), 'scale(' + lerp(.94, 1, seg(t, 17.85, 18.15)) + ')');
+    $('openBtn').style.filter = (t > 18.6 && t < 18.85) ? 'brightness(.85)' : 'none';
+
+    // 7) login delivered
+    set('toast', vis(t, 19.3, 21.9, .35), 'translateY(' + lerp(16, 0, seg(t, 19.3, 19.8)) + 'px)');
+    const sp = vis(t, 19.5, 21.9, .35);
     $('spy').style.left = '60px'; $('spy').style.top = '300px';
-    set('spy', sp, 'translateY(' + lerp(30, 0, seg(t, 9.6, 10.1)) + 'px) rotate(' + (Math.sin(t * 7) * 4 * sp) + 'deg)');
+    set('spy', sp, 'translateY(' + lerp(30, 0, seg(t, 19.5, 20.0)) + 'px) rotate(' + (Math.sin(t * 7) * 4 * sp) + 'deg)');
+
+    // 8) outro
+    const o = vis(t, 22.0, 25.0, .45);
+    set('outro', o, 'translateY(' + lerp(16, 0, seg(t, 22.0, 22.6)) + 'px)');
+    [...document.querySelectorAll('.chip')].forEach((ch, i) => { const p = seg(t, 22.4 + i * .18, 22.8 + i * .18); ch.style.opacity = p; ch.style.transform = 'translateY(' + lerp(8, 0, p) + 'px)'; });
   }
 
   const q = new URLSearchParams(location.search);

@@ -37,29 +37,12 @@ patched: there is one install of each app, it keeps updating itself, and every c
 
 ## What you get
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/manager.png" alt="AgentDock clone manager"><br>
-      <b>Your clones, your look.</b> Name, color, icon style (app logo, agent, initial or your own
-      image), black &amp; white, badge. Each clone gets its own taskbar button, Start menu entry and
-      optional desktop shortcut.
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/chooser.png" alt="Sign in with which agent?"><br>
-      <b>Sign-in goes to the right clone.</b> When you log in through the browser, AgentDock sends
-      the login back to the clone that asked for it, automatically. It only asks when it can't tell.
-      <br><br>
-      <img src="docs/screenshots/sign-in.png" alt="Turn on sign-in, once"><br>
-      <b>Set up once.</b> A short card turns this on the first time you create a clone.
-    </td>
-  </tr>
-</table>
-
 - **Floating picker.** Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> anywhere, type or press
   <kbd>1</kbd>–<kbd>9</kbd>, and the clone opens. Most used first, with a dot on the ones already open.
 - **A shortcut per clone.** Give Claude Work <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> and it opens directly.
 - **You always know where a login went.** A small notice says *"Login delivered to Claude Work"*.
+- **Make each clone yours.** Name, color, icon style (app logo, initial, agent or your own image), black &amp; white, badge, desktop shortcut.
+- **Turn on sign-in once.** A short card in the onboarding; after that every browser login goes back to the clone that asked.
 - **Lives in the tray.** Starts with Windows (optional) and stays out of the way.
 - **English and Português (BR).** Follows your Windows language, or pick one.
 

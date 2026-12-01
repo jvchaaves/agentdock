@@ -1,8 +1,8 @@
 # Renders docs/anim/how-it-works.html into docs/img/how-it-works.gif (for the README).
 # Each frame is captured by headless Microsoft Edge at ?t=<seconds>; ffmpeg builds the GIF.
-#   -Fps 12 -Seconds 12      frame rate and loop length (must match T in the HTML)
+#   -Fps 10 -Seconds 25      frame rate and loop length (must match T in the HTML)
 #   -At 2.5,5,8              only capture these moments to frames\ (quick check, no GIF)
-param([int] $Fps = 12, [double] $Seconds = 12, [double[]] $At)
+param([int] $Fps = 10, [double] $Seconds = 25, [double[]] $At)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $html = (Resolve-Path (Join-Path $repo 'docs\anim\how-it-works.html')).Path
