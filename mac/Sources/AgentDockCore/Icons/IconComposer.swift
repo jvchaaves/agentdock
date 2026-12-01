@@ -81,8 +81,13 @@ public enum IconComposer {
         ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
         let px = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
         for i in stride(from: 0, to: w * h * 4, by: 4) {
-            let y = UInt8(min(255, 0.30 * Double(px[i]) + 0.59 * Double(px[i + 1]) + 0.11 * Double(px[i + 2])))
-            px[i] = y; px[i + 1] = y; px[i + 2] = y
+            let r: Double = Double(px[i]) * 0.30
+            let g: Double = Double(px[i + 1]) * 0.59
+            let b: Double = Double(px[i + 2]) * 0.11
+            let y = UInt8(min(255.0, r + g + b))
+            px[i] = y
+            px[i + 1] = y
+            px[i + 2] = y
         }
         guard let out = ctx.makeImage() else { return nil }
         return NSImage(cgImage: out, size: image.size)
