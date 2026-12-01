@@ -144,7 +144,12 @@ cd mac && ./scripts/build-app.sh && open "dist/AgentDock.app"
 ```
 
 Every push builds it on GitHub's Macs, runs the tests and renders the screens
-([macOS build](../../actions/workflows/mac.yml)).
+([macOS build](../../actions/workflows/mac.yml)). Notes from the first run on a real Mac:
+[docs/mac-real-test.md](docs/mac-real-test.md).
+
+A clone can also get its own environment variables through `"environment"` in
+`~/Library/Application Support/AgentDock/profiles.json` (`~` means your home), for example
+`{"CLAUDE_CONFIG_DIR": "~/.claude-work"}` so Claude Code inside that clone uses another account.
 ## Use
 
 1. **Onboarding:** say hi to the agents, pick an app, make the clone yours, choose a shortcut.
