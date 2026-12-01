@@ -227,8 +227,15 @@ final class AppModel: ObservableObject {
         let link = desktopLinkURL(p)
         let fm = FileManager.default
         if p.desktopShortcut == true {
-            guard (try? fm.destinationOfSymbolicLink(atPath: link.path)) == nil, !fm.fileExists(atPath: link.path) else { return }
+            // Finder keeps showing a link's old icon until the link itself is new, so after a
+            // rebuild (new color or look) replace our link. A real file there is left alone.
+            if (try? fm.destinationOfSymbolicLink(atPath: link.path)) != nil {
+                try? fm.removeItem(at: link)
+            } else if fm.fileExists(atPath: link.path) {
+                return
+            }
             try? fm.createSymbolicLink(at: link, withDestinationURL: wrappers.wrapperURL(for: p))
+            NSWorkspace.shared.noteFileSystemChanged(link.deletingLastPathComponent().path)
         } else {
             removeDesktopLink(p)
         }

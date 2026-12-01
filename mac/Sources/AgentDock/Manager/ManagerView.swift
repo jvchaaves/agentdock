@@ -13,6 +13,8 @@ struct ManagerView: View {
     @State private var selectedID: UUID?
     @State private var draft: CloneDraft?
     @State private var confirmDelete = false
+    /// Clone saved while it was open: its app (icon, name) is rebuilt only once it quits.
+    @State private var savedWhileOpen: UUID?
     @State private var slide: CGFloat = 0
     @State private var nameError = ""
 
@@ -170,6 +172,11 @@ struct ManagerView: View {
                 .padding(.top, 16)
                 .opacity(dirty ? 1 : 0.45)
                 .disabled(!dirty)
+                if savedWhileOpen == p.id, model.isOpen(p) {
+                    Text(L("\(p.wrapperDisplayName) is open: the new name and icon apply when you quit it.",
+                           "\(p.wrapperDisplayName) está aberto: o nome e o ícone novos entram quando você fechar o app."))
+                        .font(.system(size: 12)).foregroundStyle(Theme.muted).padding(.top, 8)
+                }
             }
 
             Card {
@@ -235,6 +242,7 @@ struct ManagerView: View {
         var q = p
         d.apply(to: &q)
         model.save(q)
+        savedWhileOpen = model.isOpen(q) ? q.id : nil
         nameError = ""
         onSettingsChanged()   // per-clone shortcut may have changed
     }
