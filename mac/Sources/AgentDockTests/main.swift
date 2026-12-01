@@ -453,6 +453,21 @@ enum AgentDockTests {
         } catch {
             check(false, "chatGPTLaunchEnvironment \(error)")
         }
+        do {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent("tc-env-\(UUID().uuidString)")
+            let store = try ProfileStore(root: root)
+            var profile = try store.create(name: "Work", recipeID: "claude")
+            profile.environment = ["CLAUDE_CONFIG_DIR": "~/.claude-work", "FOO": "/abs"]
+            try store.update(profile)
+            let reloaded = try ProfileStore(root: root).profile(id: profile.id)
+            check(reloaded?.environment?["FOO"] == "/abs", "per-clone environment survives save and reload")
+            let env = try CloneLaunchEnvironment.make(profile: profile, store: store, recipe: ClaudeRecipe(), base: ["PATH": "/usr/bin"])
+            let home = AgentDockPaths.accountHome().path
+            check(env["CLAUDE_CONFIG_DIR"] == home + "/.claude-work", "per-clone environment expands ~ to the real home")
+            check(env["FOO"] == "/abs", "per-clone environment passes plain values")
+        } catch {
+            check(false, "perCloneEnvironment \(error)")
+        }
     }
 
     static func parseFlags() {

@@ -27,6 +27,11 @@ public enum CloneLaunchEnvironment {
             env["CODEX_HOME"] = home.appendingPathComponent(".codex").path
             env["CODEX_ELECTRON_USER_DATA_PATH"] = store.userDataURL(for: profile).path
         }
+        let realHome = AgentDockPaths.accountHome(fileManager: store.fileManager).path
+        for (key, value) in profile.environment ?? [:] where !key.isEmpty {
+            env[key] = value == "~" ? realHome
+                : value.hasPrefix("~/") ? realHome + value.dropFirst() : value
+        }
         return env
     }
 
