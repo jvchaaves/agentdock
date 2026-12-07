@@ -136,6 +136,12 @@ cat > "$ENTITLEMENTS" <<'ENT'
        Apple Events without this. -->
   <key>com.apple.security.automation.apple-events</key>
   <true/>
+  <!-- Every clone runs with this launcher's signature, so macOS checks it for the microphone and
+       camera; under hardened runtime a missing entitlement denies them silently (no prompt). -->
+  <key>com.apple.security.device.audio-input</key>
+  <true/>
+  <key>com.apple.security.device.camera</key>
+  <true/>
 </dict>
 </plist>
 ENT
