@@ -28,6 +28,7 @@ let package = Package(
                 .process("Resources/BrandMark.png"),
                 .copy("Resources/mascot"),
                 .copy("Resources/logos"),
+                .copy("Resources/menubar"),
             ],
             linkerSettings: [
                 .linkedFramework("AppKit"),

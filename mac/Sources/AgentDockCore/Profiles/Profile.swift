@@ -114,6 +114,9 @@ public struct Profile: Identifiable, Codable, Equatable, Sendable {
     public var hotkey: String?
     /// Also keep a link to the clone's app on the Desktop.
     public var desktopShortcut: Bool?
+    /// Extra environment for this clone, e.g. `CLAUDE_CONFIG_DIR = ~/.claude-work` so Claude
+    /// Code inside the clone uses another account's config. `~` expands to the real home.
+    public var environment: [String: String]?
 
     public init(
         id: UUID = UUID(),

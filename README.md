@@ -143,8 +143,16 @@ It isn't released yet (no signed/notarized build). To try it, on a Mac with Xcod
 cd mac && ./scripts/build-app.sh && open "dist/AgentDock.app"
 ```
 
-Every push builds it on GitHub's Macs, runs the tests and renders the screens
-([macOS build](../../actions/workflows/mac.yml)).
+Every push builds it on GitHub's Macs, runs the tests, renders the screens and keeps a universal
+`AgentDock-<version>.dmg` as an artifact of the run ([macOS build](../../actions/workflows/mac.yml)).
+That DMG isn't notarized, so macOS blocks it the first time: drag AgentDock to Applications, open it
+once, then go to **System Settings › Privacy & Security** and click **Open Anyway** (since macOS 15,
+right-click › Open no longer gets past this). Notes from the first run on a real Mac:
+[docs/mac-real-test.md](docs/mac-real-test.md).
+
+A clone can also get its own environment variables through `"environment"` in
+`~/Library/Application Support/AgentDock/profiles.json` (`~` means your home), for example
+`{"CLAUDE_CONFIG_DIR": "~/.claude-work"}` so Claude Code inside that clone uses another account.
 ## Use
 
 1. **Onboarding:** say hi to the agents, pick an app, make the clone yours, choose a shortcut.

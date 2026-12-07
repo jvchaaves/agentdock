@@ -13,13 +13,28 @@ echo "Building arm64 and x86_64 release binaries…"
 # Combined --arch arm64 --arch x86_64 needs full Xcode xcbuild. CLT can
 # cross-compile one arch at a time; we lipo afterward.
 # ARM64_ONLY=1 skips the x86_64 slice for a quick local install on Apple Silicon.
-swift build -c release --arch arm64
-BIN_ARM="$(swift build -c release --arch arm64 --show-bin-path)"
+# Newer SwiftPM writes every --arch build to the same folder, so copy each slice out before
+# building the next one (otherwise lipo sees x86_64 twice and the app comes out empty).
+SLICES="$(mktemp -d)"
+trap 'rm -rf "$SLICES"' EXIT
+build_slice() {
+  swift build -c release --arch "$1"
+  local bin
+  bin="$(swift build -c release --arch "$1" --show-bin-path)"
+  mkdir -p "$SLICES/$1"
+  cp "$bin/AgentDock" "$bin/AgentDockLauncher" "$SLICES/$1/"
+  if [ -d "$bin/AgentDock_AgentDock.bundle" ]; then
+    rm -rf "$SLICES/AgentDock_AgentDock.bundle"
+    cp -R "$bin/AgentDock_AgentDock.bundle" "$SLICES/"
+  fi
+}
+build_slice arm64
+BIN_ARM="$SLICES/arm64"
 if [ "${ARM64_ONLY:-0}" = "1" ]; then
   BIN_X86="/nonexistent"
 else
-  swift build -c release --arch x86_64
-  BIN_X86="$(swift build -c release --arch x86_64 --show-bin-path)"
+  build_slice x86_64
+  BIN_X86="$SLICES/x86_64"
 fi
 
 lipo_or_copy() {
@@ -49,10 +64,12 @@ fi
 if [ -f Sources/AgentDock/Resources/BrandMark.png ]; then
   cp Sources/AgentDock/Resources/BrandMark.png "$APP/Contents/Resources/BrandMark.png"
 fi
-# Copy SPM resource bundle if present (BrandMark for SwiftUI)
-RES_BUNDLE="$(find .build -path '*/AgentDock_AgentDock.bundle' -type d 2>/dev/null | head -1 || true)"
-if [ -n "$RES_BUNDLE" ] && [ -d "$RES_BUNDLE" ]; then
-  cp -R "$RES_BUNDLE" "$APP/Contents/Resources/"
+# SwiftPM resource bundle (mascots, logos, menu bar icon) from this build, not an older one.
+if [ -d "$SLICES/AgentDock_AgentDock.bundle" ]; then
+  cp -R "$SLICES/AgentDock_AgentDock.bundle" "$APP/Contents/Resources/"
+else
+  echo "error: AgentDock_AgentDock.bundle not built" >&2
+  exit 1
 fi
 
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -91,6 +108,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <string>en</string>
     <string>pt-BR</string>
   </array>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>AgentDock quits a clone so it can reopen it with its new icon or name.</string>
   <key>NSHumanReadableCopyright</key>
   <string>MIT License. Based on lots_of_agents by Carl Lippert.</string>
   <key>LSApplicationCategoryType</key>
@@ -104,7 +123,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# Entitlements: none beyond the defaults. Hardened runtime is required for notarization.
+# Entitlements for the Developer ID build. Hardened runtime is required for notarization.
 ENTITLEMENTS="$(mktemp)"
 cat > "$ENTITLEMENTS" <<'ENT'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -113,6 +132,16 @@ cat > "$ENTITLEMENTS" <<'ENT'
 <dict>
   <key>com.apple.security.cs.allow-jit</key>
   <false/>
+  <!-- "Apply now" quits an open clone with a quit Apple Event; hardened runtime blocks
+       Apple Events without this. -->
+  <key>com.apple.security.automation.apple-events</key>
+  <true/>
+  <!-- Every clone runs with this launcher's signature, so macOS checks it for the microphone and
+       camera; under hardened runtime a missing entitlement denies them silently (no prompt). -->
+  <key>com.apple.security.device.audio-input</key>
+  <true/>
+  <key>com.apple.security.device.camera</key>
+  <true/>
 </dict>
 </plist>
 ENT

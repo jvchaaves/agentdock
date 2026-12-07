@@ -31,6 +31,8 @@ struct OnboardingView: View {
                     HStack { Spacer(); languagePill }
                     ScrollView { copy.padding(.top, 8).padding(.trailing, 4) }
                         .scrollIndicators(.never)
+                    // Back / Continue stay pinned under the scrolling copy, never behind the trail.
+                    footer
                 }
                 .padding(EdgeInsets(top: 18, leading: 30, bottom: 18, trailing: 30))
                 .frame(width: 480)
@@ -168,8 +170,6 @@ struct OnboardingView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line))
             Button(L("Scan again", "Procurar de novo")) { model.refreshStatuses(); say(L("Looking again…", "Procurando de novo…")) }
                 .buttonStyle(QuietButton())
-            actions(next: L("Continue with ", "Continuar com ") + draft.appName,
-                    enabled: model.status(for: draft.recipeID).isInstalled) { go(2) }
         }
     }
 
@@ -221,16 +221,6 @@ struct OnboardingView: View {
             if !nameError.isEmpty {
                 Text(nameError).font(.system(size: 12)).foregroundStyle(Theme.warn).padding(.top, 8)
             }
-            actions(next: L("Continue", "Continuar"), enabled: true) {
-                let name = draft.name.trimmingCharacters(in: .whitespaces)
-                if name.isEmpty { nameError = L("Give the clone a name.", "Dê um nome ao clone."); return }
-                let slug = Profile.makeSlug(name)
-                if model.profiles.contains(where: { $0.recipeID == draft.recipeID && $0.slug == slug }) {
-                    nameError = L("You already have a clone with this name.", "Você já tem um clone com esse nome."); return
-                }
-                nameError = ""
-                go(3)
-            }
         }
         .onChange(of: draft.tint) { say(L("Good look.", "Caiu bem.")) }
         .onChange(of: draft.look) { _, look in
@@ -252,7 +242,6 @@ struct OnboardingView: View {
             ToggleRow(title: L("Open at login", "Abrir ao iniciar a sessão"),
                       subtitle: L("Stays in the menu bar with no window. Uses very little memory.", "Fica na barra de menus, sem janela. Usa pouquíssima memória."),
                       isOn: $startAtLogin)
-            actions(next: L("Create and open", "Criar e abrir"), enabled: true) { finish() }
         }
     }
 
@@ -276,6 +265,31 @@ struct OnboardingView: View {
             Button(L("Open ", "Abrir ") + (created?.wrapperDisplayName ?? draft.displayName)) { onFinish(created) }
                 .buttonStyle(PrimaryButton(fullWidth: true)).padding(.top, 18)
         }
+    }
+
+    @ViewBuilder private var footer: some View {
+        switch step {
+        case 1:
+            actions(next: L("Continue with ", "Continuar com ") + draft.appName,
+                    enabled: model.status(for: draft.recipeID).isInstalled) { go(2) }
+        case 2:
+            actions(next: L("Continue", "Continuar"), enabled: true) { continueFromStyle() }
+        case 3:
+            actions(next: L("Create and open", "Criar e abrir"), enabled: true) { finish() }
+        default:
+            EmptyView()
+        }
+    }
+
+    private func continueFromStyle() {
+        let name = draft.name.trimmingCharacters(in: .whitespaces)
+        if name.isEmpty { nameError = L("Give the clone a name.", "Dê um nome ao clone."); return }
+        let slug = Profile.makeSlug(name)
+        if model.profiles.contains(where: { $0.recipeID == draft.recipeID && $0.slug == slug }) {
+            nameError = L("You already have a clone with this name.", "Você já tem um clone com esse nome."); return
+        }
+        nameError = ""
+        go(3)
     }
 
     private func actions(next: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {

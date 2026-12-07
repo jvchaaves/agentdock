@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 ./scripts/build-app.sh
 
-ZIP="dist/Lots-of-Agents-unsigned.zip"
+ZIP="dist/AgentDock-unsigned.zip"
 rm -f "$ZIP"
 
 cat > dist/README-DEVELOPERS.txt <<'TXT'
